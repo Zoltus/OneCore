@@ -18,7 +18,6 @@ import io.github.zoltus.onecore.player.teleporting.TeleportHandler;
 import io.github.zoltus.onecore.worldguard.WGFlags;
 import io.github.zoltus.onecore.worldguard.WGTabComplete;
 import lombok.Getter;
-import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import net.milkbowl.vault.economy.Economy;
 import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
@@ -39,7 +38,6 @@ public final class OneCore extends JavaPlugin {
     private Database database;
     private BackupHandler backupHandler;
     private CommandHandler commandHandler;
-    private BukkitAudiences adventure;
     private ConsoleFilter consoleFilter;
     private WGFlags worldGuardFlags;
     private boolean commandApiLoaded;
@@ -75,8 +73,6 @@ public final class OneCore extends JavaPlugin {
             Bukkit.getPluginManager().disablePlugin(this);
             return;
         }
-        //Enabled adventure support for bukkit
-        this.adventure = BukkitAudiences.create(this);
         //Loads CommandAPI
         CommandAPI.onEnable();
         //long time = System.currentTimeMillis();
@@ -121,21 +117,10 @@ public final class OneCore extends JavaPlugin {
             CommandAPI.onDisable();
             commandApiLoaded = false;
         }
-        if (this.adventure != null) {
-            this.adventure.close();
-            this.adventure = null;
-        }
         // Closes database connection
         if (database != null) {
             database.closeConnection();
         }
-    }
-
-    public BukkitAudiences adventure() {
-        if (this.adventure == null) {
-            throw new IllegalStateException("Tried to access Adventure when the plugin was disabled!");
-        }
-        return this.adventure;
     }
 
     private void sendArt() {

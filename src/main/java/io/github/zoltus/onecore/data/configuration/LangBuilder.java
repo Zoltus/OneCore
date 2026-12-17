@@ -1,11 +1,8 @@
 package io.github.zoltus.onecore.data.configuration;
 
-import io.github.zoltus.onecore.OneCore;
 import io.github.zoltus.onecore.data.configuration.yamls.Config;
 import io.github.zoltus.onecore.data.configuration.yamls.Lang;
 import io.github.zoltus.onecore.player.User;
-import net.kyori.adventure.audience.Audience;
-import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -24,7 +21,6 @@ public class LangBuilder {
     private String baseLangEntry;
     private final Map<PlaceHolder, Object> replacements = new HashMap<>();
 
-    private static final OneCore plugin = OneCore.getPlugin();
     private static final MiniMessage mm = MiniMessage.miniMessage();
     private static final LegacyComponentSerializer lcs = LegacyComponentSerializer.builder()
             .character('&') // Use the section symbol (§)
@@ -73,11 +69,9 @@ public class LangBuilder {
 
     public void send(CommandSender... receivers) {
         Component builtComponent = buildComponent();
-        BukkitAudiences adventure = plugin.adventure();
-
+        // Paper's CommandSender is an adventure Audience, so no BukkitAudiences bridge is needed
         for (CommandSender receiver : receivers) {
-            Audience audience = adventure.sender(receiver);
-            audience.sendMessage(builtComponent);
+            receiver.sendMessage(builtComponent);
         }
     }
 

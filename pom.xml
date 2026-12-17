@@ -27,7 +27,6 @@
         <maven-compiler-plugin.version>3.10.1</maven-compiler-plugin.version>
         <maven-shade-plugin.version>3.6.2</maven-shade-plugin.version>
         <adventure-serializer.version>5.2.0</adventure-serializer.version>
-        <adventure-bukkit.version>4.4.1</adventure-bukkit.version>
         <worldguard.version>7.0.20</worldguard.version>
         <commons-io.version>2.22.0</commons-io.version>
         <commons-lang3.version>3.21.0</commons-lang3.version>
@@ -168,11 +167,6 @@
             <groupId>net.kyori</groupId>
             <artifactId>adventure-text-minimessage</artifactId>
             <version>${adventure-serializer.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>net.kyori</groupId>
-            <artifactId>adventure-platform-bukkit</artifactId>
-            <version>${adventure-bukkit.version}</version>
         </dependency>
         <!-- Worldguard for tabcomplete -->
         <dependency>
