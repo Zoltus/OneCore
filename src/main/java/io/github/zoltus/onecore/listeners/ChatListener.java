@@ -39,14 +39,15 @@ public class ChatListener implements Listener {
         String message = e.getMessage();
         //Handle @<player>
         Matcher matcher = Pattern.compile("(\\w+)").matcher(message);
+        // Rebuilt word by word, so only whole words matching a name exactly are replaced
+        StringBuilder sb = new StringBuilder();
         while (matcher.find()) {
-            int start = matcher.start();
-            String beforeColor = ChatColor.getLastColors(message.substring(0, start));
-            String continueColor = StringUtils.defaultIfEmpty(beforeColor, "<reset>"); // todo <reset>?
-            Player target = Bukkit.getPlayer(matcher.group(1));
+            Player target = Bukkit.getPlayerExact(matcher.group(1));
             if (target != null /*&& !player.equals(sender)*/) {
-                message = message.replace(matcher.group(), Config.MENTION_COLOR.get()
-                        + target.getDisplayName() + continueColor);
+                matcher.appendReplacement(sb, "");
+                String beforeColor = ChatColor.getLastColors(sb.toString());
+                String continueColor = StringUtils.defaultIfEmpty(beforeColor, "<reset>"); // todo <reset>?
+                sb.append(Config.MENTION_COLOR.get() + target.getDisplayName() + continueColor);
 
                 if (Config.MENTION_SOUND_ENABLED.getBoolean()) {
                     Sound sound = Sound.valueOf(Config.MENTION_SOUND.get());
@@ -56,6 +57,8 @@ public class ChatListener implements Listener {
                 }
             }
         }
+        matcher.appendTail(sb);
+        message = sb.toString();
         LangBuilder builder = new LangBuilder(message);
         String colorFormatted = builder.buildLegacyString();
         e.setMessage(colorFormatted);
