@@ -76,8 +76,8 @@ public class Gamemode implements ICommand {
             }
             if (gmChanged) {
                 GAMEMODE_TARGETS_GAMEMODE_CHANGED
-                        .rb(PLAYER_PH, gmName)
-                        .rb(MODE_PH, offTarget.getName())
+                        .rb(PLAYER_PH, offTarget.getName())
+                        .rb(MODE_PH, gmName)
                         .send(sender);
             } else {
                 GAMEMODE_TARGET_ALREADY_IN_GAMEMODE
