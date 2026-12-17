@@ -9,6 +9,7 @@ import lombok.SneakyThrows;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.World;
 import org.bukkit.inventory.ItemStack;
@@ -183,12 +184,21 @@ public class NBTPlayer {
         NBTDoubleList doubleList = (NBTDoubleList) nbt.getDoubleList("Pos");
         float yaw = getYaw();
         float pitch = getPitch();
-        String worldName = world.getName();
-        World world = Bukkit.getWorld(worldName);
+        World world = getWorld();
         double x = doubleList.get(0);
         double y = doubleList.get(1);
         double z = doubleList.get(2);
         return new Location(world, x, y, z, yaw, pitch);
+    }
+
+    /**
+     * World from the Dimension tag, default world if its missing or not loaded
+     */
+    private World getWorld() {
+        String dimension = nbt.getString("Dimension");
+        NamespacedKey key = dimension == null || dimension.isEmpty() ? null : NamespacedKey.fromString(dimension);
+        World dimensionWorld = key == null ? null : Bukkit.getWorld(key);
+        return dimensionWorld == null ? world : dimensionWorld;
     }
 
     public float getYaw() {
@@ -209,9 +219,15 @@ public class NBTPlayer {
         return items;
     }
 
-    //todo clean setdimension/world
     public void setLocation(Location loc) {
-        loc.setWorld(world);
+        // Moves the player to the locations world, the location itself isnt changed
+        World target = loc.getWorld() == null ? world : loc.getWorld();
+        nbt.setString("Dimension", target.getKey().toString());
+        // CraftBukkit loads the world from these if present, so they have to match the dimension
+        if (nbt.hasTag("WorldUUIDMost") && nbt.hasTag("WorldUUIDLeast")) {
+            nbt.setLong("WorldUUIDMost", target.getUID().getMostSignificantBits());
+            nbt.setLong("WorldUUIDLeast", target.getUID().getLeastSignificantBits());
+        }
         NBTDoubleList pos = (NBTDoubleList) nbt.getDoubleList("Pos");
         NBTFloatList rotation = (NBTFloatList) nbt.getFloatList("Rotation");
         NBTDoubleList motion = (NBTDoubleList) nbt.getDoubleList("Motion");
