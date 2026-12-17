@@ -72,7 +72,8 @@ public final class OneEconomy extends AbstractEconomy {
             Logger logger = Logger.getLogger(getName());
             logger.setUseParentHandlers(false);
             LogFormatter formatter = new LogFormatter();
-            FileHandler handler = new FileHandler(logFile.getAbsolutePath());
+            // Appends, otherwise the log would be wiped on every start
+            FileHandler handler = new FileHandler(logFile.getAbsolutePath(), true);
             handler.setFormatter(formatter);
             logger.addHandler(handler);
             return logger;
