@@ -20,6 +20,8 @@ public class OneYml extends YamlConfiguration {
 
     private final File file;
     private YamlConfiguration defaultVals;
+    // False if the file on disk could not be read, saving would then overwrite the users config
+    private boolean loaded;
 
     /**
      * @param name of the file
@@ -73,8 +75,12 @@ public class OneYml extends YamlConfiguration {
         };
     }
 
-    //* Reloads config from file
+    //* Saves config to file, skipped if the file failed to load so a typo cant wipe it
     public void save() {
+        if (!loaded) {
+            Bukkit.getLogger().severe("Not saving " + file + " because it failed to load. Fix the file and reload.");
+            return;
+        }
         try {
             save(file);
         } catch (IOException e) {
@@ -84,24 +90,34 @@ public class OneYml extends YamlConfiguration {
 
     //* Reloads config from file
     public void reload() {
-        //Reloads loads file and sets defaults from source
+        loaded = false;
+        //Sets defaults from source first, so they are used even if the file fails to load
+        loadDefaults();
         try {
             Files.createParentDirs(file);
             //noinspection ResultOfMethodCallIgnored
             file.createNewFile();
             load(file);
-            InputStream defaultStream = getResource(file.getName());
+            loaded = true;
+            //Copies header, has to be after load because load replaces it
+            if (defaultVals != null) {
+                options().setHeader(defaultVals.options().getHeader());
+            }
+        } catch (IOException | InvalidConfigurationException ex) {
+            Bukkit.getLogger().log(Level.SEVERE, "Cannot load " + file + ", using default values for missing settings", ex);
+        }
+    }
+
+    private void loadDefaults() {
+        try (InputStream defaultStream = getResource(file.getName())) {
             if (defaultStream != null) {
                 //todo switch to use Files.bufferedreader
                 defaultVals = YamlConfiguration.loadConfiguration(new InputStreamReader(defaultStream, StandardCharsets.UTF_8));
-                //Copies header
-                options().setHeader(defaultVals.options().getHeader());
                 //Copies default values which havent been added yet & comments
                 setDefaults(defaultVals);
-
             }
-        } catch (IOException | InvalidConfigurationException ex) {
-            Bukkit.getLogger().log(Level.SEVERE, "Cannot load " + file, ex);
+        } catch (IOException ex) {
+            Bukkit.getLogger().log(Level.SEVERE, "Cannot load defaults for " + file, ex);
         }
     }
 
