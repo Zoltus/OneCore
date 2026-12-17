@@ -64,7 +64,8 @@ Data:
     use-oneeconomy: true
     start-money: 500
   backups:
-    #broken atm
+    # Backups go to plugins/OneCore/backups at startup, then every 4h, 12h and 24h.
+    # Only the latest backup of each is kept.
     stats-enabled: false
     playerdata-enabled: false
     database-enabled: false
