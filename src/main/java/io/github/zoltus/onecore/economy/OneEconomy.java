@@ -263,9 +263,9 @@ public final class OneEconomy extends AbstractEconomy {
     }
 
     @Override
-    public boolean createPlayerAccount(OfflinePlayer player) { // todo check if already exists
-        balances.put(player.getUniqueId(), 0D);
-        return true;
+    public boolean createPlayerAccount(OfflinePlayer player) {
+        // Returns false if the account already exists, existing balance is kept
+        return balances.putIfAbsent(player.getUniqueId(), Config.START_MONEY.getDouble()) == null;
     }
 
     @Override
