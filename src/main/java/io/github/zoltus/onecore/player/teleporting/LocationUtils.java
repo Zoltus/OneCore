@@ -67,7 +67,7 @@ public class LocationUtils {
                             && p.hasPermission(Config.TELEPORT_WITH_LEASH.asPermission())) {
                         for (LivingEntity leashed : leashedEntitys) {
                             leashed.teleport(loc);
-                            p.setLeashHolder(leashed);
+                            leashed.setLeashHolder(p);
                         }
                     }
                 });
