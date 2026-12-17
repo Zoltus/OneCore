@@ -100,7 +100,7 @@ public enum Lang implements IConfig {
     SEEN_LAST_SEEN("seen.last-seen"),
     SETHOME_FULL_HOMES("homes.set.full-homes"),
     SETHOME_SET("homes.set.set"),
-    //SETMAXPLAYERS_SET("setmaxplayers.set"), todo
+    SETMAXPLAYERS_SET("setmaxplayers.set"),
     SETSPAWN_SET("setspawn.set"),
     SETWARP_SET("setwarp.set"),
     SIGNEDIT_SIGN_NOT_FOUND("signedit.sign-not-found"),

@@ -5,6 +5,9 @@ import io.github.zoltus.onecore.data.configuration.yamls.Commands;
 import io.github.zoltus.onecore.data.configuration.yamls.Lang;
 import io.github.zoltus.onecore.player.command.Command;
 import io.github.zoltus.onecore.player.command.ICommand;
+import org.bukkit.Bukkit;
+
+import static io.github.zoltus.onecore.data.configuration.PlaceHolder.AMOUNT_PH;
 
 public class SetMaxPlayers implements ICommand {
 
@@ -14,34 +17,12 @@ public class SetMaxPlayers implements ICommand {
         new Command(Commands.SETMAXPLAYERS_LABEL)
                 .withPermission(Commands.SETMAXPLAYERS_PERMISSION)
                 .withAliases(Commands.SETMAXPLAYERS_ALIASES)
-                .then(new IntegerArgument(Lang.NODES_AMOUNT.get())
-                        .executesPlayer((p, args) -> {
-                            /*
-                            try {
-                                int maxPlayers = (int) args.get(0);
-                                setMaxPlayers(maxPlayers);
-                                SETMAXPLAYERS_SET.send(p, AMOUNT_PH, maxPlayers);
-                            } catch (ReflectiveOperationException e) {
-                                p.sendMessage("Error changing max players!");
-                            }*/
+                .then(new IntegerArgument(Lang.NODES_AMOUNT.get(), 0)
+                        .executes((sender, args) -> {
+                            int maxPlayers = (int) args.get(0);
+                            // Lasts until restart, server.properties is not changed
+                            Bukkit.getServer().setMaxPlayers(maxPlayers);
+                            Lang.SETMAXPLAYERS_SET.rb(AMOUNT_PH, maxPlayers).send(sender);
                         })).override();
     }
-
-    /*
-    private final String version = Bukkit.getServer().getClass().getPackage().getName().split("\\.")[3];
-    private final int subversion = Integer.parseInt(version.split("_")[1]);
-
-    private void setMaxPlayers(int amount) throws ReflectiveOperationException {
-        String bukkitversion = Bukkit.getServer().getClass().getPackage().getName().substring(23);
-        Object playerlist = Class.forName("org.bukkit.craftbukkit." + bukkitversion + ".CraftServer").getDeclaredMethod("getHandle").invoke(Bukkit.getServer());
-        String maxplayersfield = switch (subversion) {
-            case 12,13,14,15,16 -> "maxPlayers";
-            case 17,18,19 -> "f";
-            case 20 -> "g";
-            default -> throw new IllegalStateException("Server version: 1." + subversion + " is not supported!");
-        };
-        Field maxplayers = playerlist.getClass().getSuperclass().getDeclaredField(maxplayersfield);
-        maxplayers.setAccessible(true);
-        maxplayers.set(playerlist, amount);
-    }*/
 }
