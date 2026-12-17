@@ -222,10 +222,10 @@ public class SQLiteImpl implements Database {
         playerStmt.addBatch();
     }
 
-    private static void handleBalance(PreparedStatement balanceStmt, String uuid, User user) throws SQLException {
-        // Saves economy if OneEconomy is enabled
+    private void handleBalance(PreparedStatement balanceStmt, String uuid, User user) throws SQLException {
+        // Only saves balances if OneEconomy is the active economy
         // Economy needs to be handled after player data is inserted
-        if (Config.ECONOMY_USE_ONEECONOMY.getBoolean()) {
+        if (plugin.getVault() instanceof OneEconomy) {
             balanceStmt.setString(1, uuid);
             balanceStmt.setDouble(2, user.getBalance());
             balanceStmt.addBatch();
@@ -268,7 +268,7 @@ public class SQLiteImpl implements Database {
         }
     }
 
-    private static void loadPlayerData(ResultSet rsPlayer) throws SQLException {
+    private void loadPlayerData(ResultSet rsPlayer) throws SQLException {
         while (rsPlayer.next()) {
             String uuid = rsPlayer.getString("uuid");
             OfflinePlayer offP = Bukkit.getOfflinePlayer(UUID.fromString(uuid));
@@ -278,7 +278,10 @@ public class SQLiteImpl implements Database {
             boolean hasTpEnabled = rsPlayer.getBoolean("tpenabled");
             boolean isGod = rsPlayer.getBoolean("isgod");
             newUser.setVanished(isVanished);
-            newUser.setBalance(balance);
+            // Balances in the database belong to OneEconomy, never write them to another economy plugin
+            if (plugin.getVault() instanceof OneEconomy) {
+                OneEconomy.getBalances().put(newUser.getUniqueId(), Math.max(0, balance));
+            }
             newUser.setHasTpEnabled(hasTpEnabled);
             newUser.setGod(isGod);
         }
