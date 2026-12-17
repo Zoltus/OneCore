@@ -151,8 +151,7 @@ public class User {
      * @param loc  location
      */
     public void setHome(String home, Location loc) {
-        PreLocation updatedHome = homes.getOrDefault(home.toLowerCase(), new PreLocation(loc));
-        setHome(home.toLowerCase(), updatedHome);
+        setHome(home, new PreLocation(loc));
     }
 
     /**
