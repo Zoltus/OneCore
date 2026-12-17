@@ -82,8 +82,8 @@ public class Economy implements ICommand {
                 .withPermission(ECONOMY_TAKE_PERMISSION.asPermission())
                 .withArguments(new UserArgument(), new DoubleArgument(NODES_AMOUNT.get(), MIN_AMOUNT))
                 .executes((sender, args) -> {
-                    User target = (User) args.get(1);
-                    double amount = (double) args.get(2);
+                    User target = (User) args.get(0);
+                    double amount = (double) args.get(1);
                     if (target.withdraw(amount)) {
                         ECONOMY_TAKE_TOOK.rb(PLAYER_PH, target.getName())
                                 .rb(AMOUNT_PH, amount)
