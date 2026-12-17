@@ -164,6 +164,7 @@ Data:
     enabled: true
     label: delhome
     permission: delhome
+    permission-other: delhome.other
     aliases: []
   #  - examplealias1
   delwarp:

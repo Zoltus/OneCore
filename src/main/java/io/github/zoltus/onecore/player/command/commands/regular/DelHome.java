@@ -25,6 +25,7 @@ public class DelHome implements ICommand {
                 });
         //delhome <player> <home>
         Argument<?> arg1 = new HomeArg1()
+                .withPermission(DELHOME_PERMISSION_OTHER.asPermission())
                 .executes((sender, args) -> {
                     OfflinePlayer offP = Bukkit.getOfflinePlayer((String) args.get(0));
                     deleteHome(sender, offP, (String) args.get(1));

@@ -25,6 +25,7 @@ public enum Commands implements IConfig {
     DELHOME_ENABLED("delhome.enabled"),
     DELHOME_LABEL("delhome.label"),
     DELHOME_PERMISSION("delhome.permission"),
+    DELHOME_PERMISSION_OTHER("delhome.permission-other"),
     DELWARP_ALIASES("delwarp.aliases"),
     DELWARP_ENABLED("delwarp.enabled"),
     DELWARP_LABEL("delwarp.label"),
