@@ -16,11 +16,11 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
 import java.util.*;
+import java.util.logging.Level;
 
 public class InvseeHandler implements Listener {
     // PrepareInventoryResultEvent PrepareItemCraftEvent PrepareItemEnchantEvent
@@ -71,12 +71,10 @@ public class InvseeHandler implements Listener {
         if (e.getWhoClicked() instanceof Player p) {
             Inventory inv = e.getClickedInventory();
             if (inv == null) return;
-            boolean isEnderChest = inv.getType() == InventoryType.ENDER_CHEST;
-            BiMap<UUID, Inventory> invMap = isEnderChest ? enderInv : regInv;
-            UUID owner = invMap.inverse().get(inv);
+            BiMap<UUID, Inventory> invMap = getTrackingMap(inv);
             // Owner can always edit their own inventory, even if someone is viewing it
-            if (owner != null && !owner.equals(p.getUniqueId())) {
-                String permission = isEnderChest
+            if (invMap != null && !p.getUniqueId().equals(invMap.inverse().get(inv))) {
+                String permission = invMap == enderInv
                         ? Commands.ENDERCHEST_EDIT_PERMISSION.asPermission()
                         : Commands.INVSEE_EDIT_PERMISSION.asPermission();
                 // If player has only viewperm to invs
@@ -113,58 +111,53 @@ public class InvseeHandler implements Listener {
     }
 
     /**
-     * Stops tracking online players inventory when the last viewer closes it.
-     * Offline inventories stay tracked, so the edits are applied when the player joins.
+     * Saves the inventory if the target is offline and stops tracking it when the last viewer closes it.
      *
      * @param e event
      */
     @EventHandler
-    public void untrackOnlineInvOnClose(InventoryCloseEvent e) {
+    public void onInvseeClose(InventoryCloseEvent e) {
         Inventory inv = e.getInventory();
-        BiMap<UUID, Inventory> invMap = inv.getType() == InventoryType.ENDER_CHEST ? enderInv : regInv;
+        BiMap<UUID, Inventory> invMap = getTrackingMap(inv);
+        if (invMap == null) {
+            return;
+        }
         UUID owner = invMap.inverse().get(inv);
+        if (Bukkit.getPlayer(owner) == null) {
+            try {
+                setOfflineInventory(owner, inv, invMap == enderInv);
+            } catch (RuntimeException ex) {
+                // Stays tracked, so the edits are still applied when the player joins
+                Bukkit.getLogger().log(Level.SEVERE, "Could not save inventory of offline player " + owner, ex);
+                return;
+            }
+        }
         // Closing player is still listed as a viewer during the event
-        if (owner != null && Bukkit.getPlayer(owner) != null
-                && inv.getViewers().stream().allMatch(viewer -> viewer.equals(e.getPlayer()))) {
+        if (inv.getViewers().stream().allMatch(viewer -> viewer.equals(e.getPlayer()))) {
             invMap.remove(owner);
         }
     }
 
-    /**
-     * If inv editor closes inventory and target has left the server it will set items for him
-     *
-     * @param e event
-     */
-    @EventHandler
-    public void saveOfflineInvOnClose(InventoryCloseEvent e) {
-        Inventory inv = e.getInventory();
-        InventoryHolder holder = e.getInventory().getHolder();
-        boolean isEnderChest = inv.getType() == InventoryType.ENDER_CHEST;
-        BiMap<UUID, Inventory> invMap = isEnderChest ? enderInv : regInv;
-        // Only save if target is offline
-        if (holder instanceof OfflinePlayer target
-                && !target.isOnline()
-                && invMap.containsKey(target.getUniqueId())) {
-            setOfflineInventory(target, inv);
-            // Remove tracking if last viewer of inv view
-            if (inv.getViewers().isEmpty()) {
-                invMap.remove(target.getUniqueId());
-            }
+    // Offline enderchest is a custom inventory, so the type cant be used to find the right map
+    private static BiMap<UUID, Inventory> getTrackingMap(Inventory inv) {
+        if (regInv.containsValue(inv)) {
+            return regInv;
         }
+        return enderInv.containsValue(inv) ? enderInv : null;
     }
-
 
     /**
      * Sets inventory to offline player.
      * writes to nbt file
      *
-     * @param offline player
-     * @param inv     to set to offline player
+     * @param owner        of the inventory
+     * @param inv          to set to offline player
+     * @param isEnderChest true if inv is enderchest
      */
-    private void setOfflineInventory(OfflinePlayer offline, Inventory inv) {
-        NBTPlayer nbtPlayer = new NBTPlayer(offline);
+    private void setOfflineInventory(UUID owner, Inventory inv, boolean isEnderChest) {
+        NBTPlayer nbtPlayer = new NBTPlayer(owner);
         Map<Integer, ItemStack> updatedItems = new HashMap<>();
-        ItemStack[] contents = inv.getContents(); // Get online inventory contents
+        ItemStack[] contents = inv.getStorageContents(); // Armor & offhand are saved separately, so those are left untouched
 
         for (int i = 0; i < contents.length; i++) {
             ItemStack stack = contents[i];
@@ -172,7 +165,7 @@ public class InvseeHandler implements Listener {
                 updatedItems.put(i, stack); // Copy valid items
             }
         }
-        if (inv.getType() == InventoryType.ENDER_CHEST) {
+        if (isEnderChest) {
             nbtPlayer.setEnderItems(updatedItems);
         } else {
             nbtPlayer.setInventoryItems(updatedItems);

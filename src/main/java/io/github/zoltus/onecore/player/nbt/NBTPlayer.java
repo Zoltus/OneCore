@@ -8,18 +8,15 @@ import lombok.Getter;
 import lombok.SneakyThrows;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.World;
 import org.bukkit.inventory.ItemStack;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 public class NBTPlayer {
     private final NBTFile nbt;
@@ -36,32 +33,33 @@ public class NBTPlayer {
             throw new NbtApiException("§cPlayers NBTFile not found!", null);
         } else {
             this.abilities = nbt.getCompound("abilities");
-            //Loads stats from world json file
-            //todo convert to Bukkit.getworldocntainer
-            File statsFile = new File(world.getWorldFolder().getAbsolutePath() + "/stats", uuid.toString() + ".json");
-            try {
-                Gson gson = new Gson();
-                JsonReader reader = new JsonReader(new FileReader(statsFile));
-                this.stats = gson.fromJson(reader, NBTStats.class);
-            } catch (FileNotFoundException e) {
-                throw new NbtApiException("Error loading nbtfile!", e);
+            //Loads stats from json file
+            File statsFile = new File(getPlayerFolder("players/stats", "stats"), uuid + ".json");
+            try (JsonReader reader = new JsonReader(new FileReader(statsFile))) {
+                this.stats = new Gson().fromJson(reader, NBTStats.class);
+            } catch (IOException e) {
+                throw new NbtApiException("Error loading stats file!", e);
             }
         }
     }
 
     private NBTFile getNBTFile(UUID uuid) {
-        for (World world : Bukkit.getWorlds()) {
-            File dataFolder = new File(world.getWorldFolder(), "playerdata");
-            File playerFile = new File(dataFolder, uuid.toString() + ".dat");
-            if (playerFile.exists()) {
-                try {
-                    return new NBTFile(playerFile);
-                } catch (IOException e) {
-                    throw new NbtApiException("Error loading player data!", e);
-                }
-            }
+        File playerFile = new File(getPlayerFolder("players/data", "playerdata"), uuid + ".dat");
+        if (!playerFile.exists()) {
+            return null;
         }
-        return null;
+        try {
+            return new NBTFile(playerFile);
+        } catch (IOException e) {
+            throw new NbtApiException("Error loading player data!", e);
+        }
+    }
+
+    // Minecraft 26.1 moved player files to the players folder
+    private static File getPlayerFolder(String name, String oldName) {
+        File levelFolder = Bukkit.getServer().getLevelDirectory().toFile();
+        File folder = new File(levelFolder, name);
+        return folder.isDirectory() ? folder : new File(levelFolder, oldName);
     }
 
     public NBTPlayer(OfflinePlayer player) {
@@ -132,18 +130,44 @@ public class NBTPlayer {
         return getItems("Inventory");
     }
 
-    public void setItems(Map<Integer, ItemStack> items, String inventory) {
-        NBTCompoundList compList = nbt.getCompoundList(inventory);
-        items.forEach((slot, stack) -> {
-            compList.clear();
-            NBTContainer container = NBTItem.convertItemtoNBT(stack);
-            compList.addCompound(container);
-        });
-        //todo check if complist needs to be set back to nbt
+    /**
+     * Updates the slots which have changed, other entries in the list are left untouched
+     *
+     * @param items     new items by slot, slots without item are emptied
+     * @param inventory name of the nbt list
+     * @param size      slot count, slots outside of this are ignored
+     */
+    public void setItems(Map<Integer, ItemStack> items, String inventory, int size) {
+        Map<Integer, ItemStack> oldItems = getItems(inventory);
+        Set<Integer> changedSlots = new HashSet<>();
+        List<NBTContainer> newItems = new ArrayList<>();
+        // Converts everything before editing the list, so nothing is removed if converting fails
+        for (int slot = 0; slot < size; slot++) {
+            ItemStack stack = items.get(slot);
+            ItemStack oldStack = oldItems.get(slot);
+            // Unreadable items are loaded as air, those shouldnt be removed
+            boolean stillEmpty = stack == null && oldStack != null && oldStack.getType() == Material.AIR;
+            if (stillEmpty || Objects.equals(stack, oldStack)) {
+                continue;
+            }
+            changedSlots.add(slot);
+            if (stack != null) {
+                NBTContainer container = NBTItem.convertItemtoNBT(stack);
+                container.setByte("Slot", (byte) slot);
+                newItems.add(container);
+            }
+        }
+        NBTCompoundList list = nbt.getCompoundList(inventory);
+        for (int i = list.size() - 1; i >= 0; i--) {
+            if (changedSlots.contains(list.get(i).getInteger("Slot"))) {
+                list.remove(i);
+            }
+        }
+        newItems.forEach(list::addCompound);
     }
 
     public void setInventoryItems(Map<Integer, ItemStack> items) {
-        setItems(items, "Inventory");
+        setItems(items, "Inventory", 36);
     }
 
     public Map<Integer, ItemStack> getEnderItems() {
@@ -151,7 +175,7 @@ public class NBTPlayer {
     }
 
     public void setEnderItems(Map<Integer, ItemStack> items) {
-        setItems(items, "EnderItems");
+        setItems(items, "EnderItems", 27);
     }
 
 
@@ -196,7 +220,7 @@ public class NBTPlayer {
         rotation.clear();
         rotation.addAll(List.of(loc.getYaw(), loc.getPitch()));
         motion.clear();
-        pos.addAll(List.of(0d, 0d, 0d));
+        motion.addAll(List.of(0d, 0d, 0d));
     }
 
     public void setplayerGameType(int i) {
