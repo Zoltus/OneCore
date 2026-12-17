@@ -73,7 +73,9 @@ public class InvseeHandler implements Listener {
             if (inv == null) return;
             boolean isEnderChest = inv.getType() == InventoryType.ENDER_CHEST;
             BiMap<UUID, Inventory> invMap = isEnderChest ? enderInv : regInv;
-            if (invMap.inverse().containsKey(inv)) {
+            UUID owner = invMap.inverse().get(inv);
+            // Owner can always edit their own inventory, even if someone is viewing it
+            if (owner != null && !owner.equals(p.getUniqueId())) {
                 String permission = isEnderChest
                         ? Commands.ENDERCHEST_EDIT_PERMISSION.asPermission()
                         : Commands.INVSEE_EDIT_PERMISSION.asPermission();
@@ -108,6 +110,24 @@ public class InvseeHandler implements Listener {
                 viewers.forEach(viewer -> viewer.openInventory(onlineInv));
             }
         });
+    }
+
+    /**
+     * Stops tracking online players inventory when the last viewer closes it.
+     * Offline inventories stay tracked, so the edits are applied when the player joins.
+     *
+     * @param e event
+     */
+    @EventHandler
+    public void untrackOnlineInvOnClose(InventoryCloseEvent e) {
+        Inventory inv = e.getInventory();
+        BiMap<UUID, Inventory> invMap = inv.getType() == InventoryType.ENDER_CHEST ? enderInv : regInv;
+        UUID owner = invMap.inverse().get(inv);
+        // Closing player is still listed as a viewer during the event
+        if (owner != null && Bukkit.getPlayer(owner) != null
+                && inv.getViewers().stream().allMatch(viewer -> viewer.equals(e.getPlayer()))) {
+            invMap.remove(owner);
+        }
     }
 
     /**
