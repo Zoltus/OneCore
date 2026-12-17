@@ -17,6 +17,7 @@ import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
+import org.bukkit.permissions.PermissionAttachmentInfo;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -193,14 +194,19 @@ public class User {
     }
 
     public boolean hasFreeHomeSlot() {
-        String perm = Commands.SETHOME_AMOUNT_PERMISSION.asPermission() + ".";
+        String perm = (Commands.SETHOME_AMOUNT_PERMISSION.asPermission() + ".").toLowerCase();
         Player player = getPlayer();
         if (player.hasPermission("*") || getPlayer().hasPermission(perm + "*")) {
             return true;
         }
+        // Highest granted onecore.sethome.amount.<number>, other endings and negated permissions are ignored
         return player.getEffectivePermissions().stream()
-                .filter(permission -> permission.getPermission().startsWith(perm))
-                .map(permission -> Integer.parseInt(permission.getPermission().replace(perm, "")))
+                .filter(PermissionAttachmentInfo::getValue)
+                .map(permission -> permission.getPermission().toLowerCase())
+                .filter(permission -> permission.startsWith(perm))
+                .map(permission -> permission.substring(perm.length()))
+                .filter(amount -> amount.matches("\\d{1,9}"))
+                .map(Integer::parseInt)
                 .max(Integer::compareTo)
                 .orElse(DEFAULT_HOME_AMOUNT.getInt()) > homes.size();
     }
