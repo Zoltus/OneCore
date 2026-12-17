@@ -6,11 +6,11 @@ import io.github.zoltus.onecore.player.User;
 import io.github.zoltus.onecore.player.command.Command;
 import io.github.zoltus.onecore.player.command.ICommand;
 import io.github.zoltus.onecore.player.command.arguments.OfflinePlayerArgument;
-import io.github.zoltus.onecore.player.nbt.NBTPlayer;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -31,33 +31,16 @@ public class God implements ICommand, Listener {
         Argument<?> arg0 = new OfflinePlayerArgument()
                 .withPermission(Commands.GOD_PERMISSION_OTHER.asPermission())
                 .executes((sender, args) -> {
-                    boolean result;
                     OfflinePlayer offP = (OfflinePlayer) args.get(0);
-                    User target = User.of(offP);
-                    if (target != null) {
-                        target.setGod(result = !target.isGod());
-                        GOD_SELF.rb(MODE_PH, result).send(target);
-                    } else {
-                        NBTPlayer nbtPlayer = new NBTPlayer(offP);
-                        nbtPlayer.setInvulnerable(result = !nbtPlayer.getInvulnerable());
-                        nbtPlayer.save();
-                    }
-                    if (sender != offP) {
-                        GOD_OTHER.rb(PLAYER_PH, sender.getName())
-                                .rb(MODE_PH, result)
-                                .send(sender);
-                    }
+                    toggleGod(sender, User.of(offP));
                 });
         //god
         new Command(Commands.GOD_LABEL)
                 .withPermission(Commands.GOD_PERMISSION)
                 .withAliases(Commands.GOD_ALIASES)
                 .executesPlayer((p, args) -> {
-                    p.setInvulnerable(!p.isInvulnerable());
-                    GOD_SELF.rb(MODE_PH, p.isInvulnerable())
-                            .send(p);
+                    toggleGod(p, User.of(p));
                 }).then(arg0).override();
-
 
         //Refresh vanished players action bar every 2.5s same for godmode?
         //todo test pefomance? probs light anyways
@@ -69,6 +52,21 @@ public class God implements ICommand, Listener {
                         player.spigot().sendMessage(ChatMessageType.ACTION_BAR, new TextComponent(actionbar));
                     }
                 }), 0, 50);
+    }
+
+    private void toggleGod(CommandSender sender, User target) {
+        boolean result = !target.isGod();
+        target.setGod(result);
+        // Older versions used vanilla invulnerability for /god, clear it so it doesnt stay on
+        if (!result && target.isOnline()) {
+            target.getPlayer().setInvulnerable(false);
+        }
+        GOD_SELF.rb(MODE_PH, result).send(target);
+        if (sender != target.getPlayer()) {
+            GOD_OTHER.rb(PLAYER_PH, target.getName())
+                    .rb(MODE_PH, result)
+                    .send(sender);
+        }
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
