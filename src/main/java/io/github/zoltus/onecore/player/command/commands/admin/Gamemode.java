@@ -24,19 +24,19 @@ public class Gamemode implements ICommand {
                 .executesPlayer((player, args) -> {
                     GameMode gm = (GameMode) args.get(0);
                     String gmName = getGmName(gm);
-                    String perm = GAMEMODE_LABEL.asPermission() + "." + gm.toString().toLowerCase();
-                    if (player.hasPermission(perm)) {
+                    if (hasModePermission(player, gm)) {
                         player.setGameMode(gm);
                         GAMEMODE_CHANGED.rb(MODE_PH, gmName).send(player);
-                    } else {
-                        NO_PERMISSION.rb(PERM_PH, perm).send(player);
                     }
                 });
         //gamemode creative <player>
         Argument<?> arg1 = new OfflinePlayerArgument()
                 .withPermission(GAMEMODE_PERMISSION_OTHER.asPermission())
                 .executes((sender, args) -> {
-                    handleTarget(sender, (OfflinePlayer) args.get(1), (GameMode) args.get(0));
+                    GameMode gm = (GameMode) args.get(0);
+                    if (hasModePermission(sender, gm)) {
+                        handleTarget(sender, (OfflinePlayer) args.get(1), gm);
+                    }
                 });
         //gamemode
         new Command(GAMEMODE_LABEL)
@@ -44,6 +44,19 @@ public class Gamemode implements ICommand {
                 .withAliases(GAMEMODE_ALIASES)
                 .then(arg0.then(arg1))
                 .override();
+    }
+
+    /**
+     * Checks the permission for the gamemode, for example onecore.gamemode.creative
+     * and tells the sender if its missing.
+     */
+    private boolean hasModePermission(CommandSender sender, GameMode gm) {
+        String perm = GAMEMODE_LABEL.asPermission() + "." + gm.toString().toLowerCase();
+        if (sender.hasPermission(perm)) {
+            return true;
+        }
+        NO_PERMISSION.rb(PERM_PH, perm).send(sender);
+        return false;
     }
 
     /**
