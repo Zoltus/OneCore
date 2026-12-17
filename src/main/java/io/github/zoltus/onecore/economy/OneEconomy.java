@@ -190,6 +190,14 @@ public final class OneEconomy extends AbstractEconomy {
         return balances.containsKey(offP.getUniqueId());
     }
 
+    private boolean isInvalidAmount(double amount) {
+        return amount < 0 || !Double.isFinite(amount);
+    }
+
+    private EconomyResponse invalidAmount(OfflinePlayer offP) {
+        return new EconomyResponse(0, getBalance(offP), EconomyResponse.ResponseType.FAILURE, "Invalid amount!");
+    }
+
     @Override
     public EconomyResponse withdrawPlayer(String player, double amount) {
         return withdrawPlayer(Bukkit.getOfflinePlayer(player), amount);
@@ -197,7 +205,9 @@ public final class OneEconomy extends AbstractEconomy {
 
     @Override
     public EconomyResponse withdrawPlayer(OfflinePlayer offP, double amount) {
-        if (!has(offP, amount)) {
+        if (isInvalidAmount(amount)) {
+            return invalidAmount(offP);
+        } else if (!has(offP, amount)) {
             return new EconomyResponse(1, 1, EconomyResponse.ResponseType.FAILURE, "failed");
         } else {
             log("Withdrawing " + amount + " from " + offP.getName());
@@ -224,6 +234,9 @@ public final class OneEconomy extends AbstractEconomy {
 
     @Override
     public EconomyResponse depositPlayer(OfflinePlayer offP, double amount) {
+        if (isInvalidAmount(amount)) {
+            return invalidAmount(offP);
+        }
         double newBalance = getBalance(offP) + amount;
         if (Double.isInfinite(newBalance) || Double.isNaN(newBalance)) {
             return new EconomyResponse(1, 1, EconomyResponse.ResponseType.FAILURE, "failed deposit");

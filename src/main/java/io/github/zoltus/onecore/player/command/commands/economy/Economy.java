@@ -19,6 +19,9 @@ import static io.github.zoltus.onecore.data.configuration.yamls.Lang.*;
 
 public class Economy implements ICommand {
 
+    // Negative amounts would reverse the transaction, /pay could be used to steal money
+    private static final double MIN_AMOUNT = 0.01;
+
     @Override
     public void init() {
         // balance2 //ECONOMY_BALANCE_LABEL
@@ -40,7 +43,7 @@ public class Economy implements ICommand {
         CommandAPICommand pay = new CommandAPICommand(ECONOMY_PAY_LABEL.asLegacyString())
                 .withAliases(ECONOMY_PAY_ALIASES.getAsArray())
                 .withPermission(ECONOMY_PAY_PERMISSION.asPermission())
-                .withArguments(new UserArgument(), new DoubleArgument(NODES_AMOUNT.get()))
+                .withArguments(new UserArgument(), new DoubleArgument(NODES_AMOUNT.get(), MIN_AMOUNT))
                 .executes((sender, args) -> {
                     transfer(User.of((Player) sender), (User) args.get(0), (double) args.get(1), null);
                 });
@@ -48,7 +51,7 @@ public class Economy implements ICommand {
         CommandAPICommand give = new CommandAPICommand(ECONOMY_GIVE_LABEL.asLegacyString())
                 .withAliases(ECONOMY_GIVE_ALIASES.getAsArray())
                 .withPermission(ECONOMY_GIVE_PERMISSION.asPermission())
-                .withArguments(new UserArgument(), new DoubleArgument(NODES_AMOUNT.get()))
+                .withArguments(new UserArgument(), new DoubleArgument(NODES_AMOUNT.get(), MIN_AMOUNT))
                 .executes((sender, args) -> {
                     User target = (User) args.get(0);
                     double amount = (double) args.get(1);
@@ -68,7 +71,7 @@ public class Economy implements ICommand {
         CommandAPICommand transfer = new CommandAPICommand(ECONOMY_TRANSFER_LABEL.asLegacyString())
                 .withAliases(ECONOMY_TRANSFER_ALIASES.getAsArray())
                 .withPermission(ECONOMY_TRANSFER_PERMISSION.asPermission())
-                .withArguments(new UserArgument("1"), new UserArgument("2"), new DoubleArgument(NODES_AMOUNT.get()))
+                .withArguments(new UserArgument("1"), new UserArgument("2"), new DoubleArgument(NODES_AMOUNT.get(), MIN_AMOUNT))
                 .executes((sender, args) -> {
                     double amount = (double) args.get(2);
                     transfer((User) args.get(0), (User) args.get(1), amount, sender);
@@ -77,7 +80,7 @@ public class Economy implements ICommand {
         CommandAPICommand take = new CommandAPICommand(ECONOMY_TAKE_LABEL.asLegacyString())
                 .withAliases(ECONOMY_TAKE_ALIASES.getAsArray())
                 .withPermission(ECONOMY_TAKE_PERMISSION.asPermission())
-                .withArguments(new UserArgument(), new DoubleArgument(NODES_AMOUNT.get()))
+                .withArguments(new UserArgument(), new DoubleArgument(NODES_AMOUNT.get(), MIN_AMOUNT))
                 .executes((sender, args) -> {
                     User target = (User) args.get(1);
                     double amount = (double) args.get(2);
@@ -101,7 +104,7 @@ public class Economy implements ICommand {
         CommandAPICommand set = new CommandAPICommand(ECONOMY_SET_LABEL.asLegacyString())
                 .withAliases(ECONOMY_SET_ALIASES.getAsArray())
                 .withPermission(ECONOMY_SET_PERMISSION.asPermission())
-                .withArguments(new UserArgument(), new DoubleArgument(NODES_AMOUNT.get()))
+                .withArguments(new UserArgument(), new DoubleArgument(NODES_AMOUNT.get(), 0))
                 .executes((sender, args) -> {
                     User target = (User) args.get(0);
                     double amount = (double) args.get(1);
