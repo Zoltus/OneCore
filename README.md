@@ -2,7 +2,7 @@
 <h1 style="margin: 0;font-weight: 700;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif,Apple Color Emoji,Segoe UI Emoji">OneCore</h1>
 
 ![licence](https://img.shields.io/badge/License-GPL-brightgreen)
-[![Minecraft Version](https://img.shields.io/badge/Minecraft-1.20+-brightgreen.svg)]()
+[![Minecraft Version](https://img.shields.io/badge/Minecraft-26.3+-brightgreen.svg)]()
 
 Core plugin for any type of server
 
@@ -14,8 +14,14 @@ A comprehensive essential commands plugin for Minecraft servers, providing core 
 - Integrated economy system
 - Complete teleportation system (homes, warps, tpa)
 - Sign editing capabilities
-- Per Player World management (weather, time
--  Offline support for most commands
+- Per Player World management (weather, time)
+- Offline support for most commands
+
+## Requirements
+
+- Paper 26.3 or newer (Spigot is not supported)
+- Java 25
+- Optional: Vault (economy), PlaceholderAPI, WorldGuard
 
 ## Installation
 
@@ -26,7 +32,7 @@ A comprehensive essential commands plugin for Minecraft servers, providing core 
 
 ## Building
 1. git clone https://github.com/Zoltus/OneCore.git
-2. Make sure you have atleast jdk 21
+2. Make sure you have at least JDK 25
 3. mvn clean package
 4. onecore.jar goes to your target folder
 
@@ -34,7 +40,7 @@ A comprehensive essential commands plugin for Minecraft servers, providing core 
 - Mentions
 - Chat colors
 - Minimessage support
-- backup system (in progress)
+- Backup system
 - Chat formatting
 - Placeholder API Support
 - Sign edit (Shift right click sign)
