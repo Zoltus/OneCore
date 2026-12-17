@@ -99,10 +99,8 @@ public class LocationUtils {
         Block belowBlock = feet.clone().add(0, -1, 0).getBlock();
         boolean feetCheck = feetBlock.isPassable() && !isDamageBlock(feetBlock);
         boolean headCheck = headBlock.isPassable() && !isDamageBlock(headBlock);
-        boolean belowCheck = (!p.isFlying() && !belowBlock.isPassable())
-                || (p.isFlying() && belowBlock.isPassable())
-                || (p.isFlying() && !belowBlock.isPassable())
-                && !isDamageBlock(belowBlock);
+        // Flying players dont need ground, but nobody should land on a damaging block
+        boolean belowCheck = (p.isFlying() || !belowBlock.isPassable()) && !isDamageBlock(belowBlock);
         return feetCheck && headCheck && belowCheck;
     }
 
