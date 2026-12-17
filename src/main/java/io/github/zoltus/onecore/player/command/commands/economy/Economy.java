@@ -172,7 +172,7 @@ public class Economy implements ICommand {
             ECONOMY_PAY_RECEIVED
                     .rb(AMOUNT_PH, amount)
                     .rb(PLAYER_PH, from.getName())
-                    .rb(BALANCE_PH, from.getBalance()).send(to);
+                    .rb(BALANCE_PH, to.getBalance()).send(to);
             if (admin != null) {
                 ECONOMY_TRANSFER_TRANSFERED
                         .rb(AMOUNT_PH, amount)
