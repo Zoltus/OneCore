@@ -76,18 +76,18 @@ public class NBTPlayer {
     }
 
     @SuppressWarnings("SameParameterValue")
-    private Double getAttribute(String abilityName) {
-        NBTCompoundList list = nbt.getCompoundList("Attributes");
-        for (ReadWriteNBT nbt : list) {
-            if (nbt.getString("Name").equals(abilityName)) {
-                return nbt.getDouble("Base"); //todo
+    private Double getAttributeBase(String id) {
+        for (ReadWriteNBT attribute : nbt.getCompoundList("attributes")) {
+            if (attribute.getString("id").equals("minecraft:" + id)) {
+                return attribute.getDouble("base");
             }
         }
         return null;
     }
 
-    public Double getMaxHealth() {
-        return getAttribute(":generic.max_health");
+    public double getMaxHealth() {
+        Double base = getAttributeBase("max_health");
+        return base == null ? 20 : base;
     }
 
     public void setWalkSpeed(float f) {
@@ -247,8 +247,8 @@ public class NBTPlayer {
         return nbt.getFloat("foodLevel");
     }
 
-    public void setHealth(double d) {
-        nbt.setDouble("Health", d);
+    public void setHealth(float f) {
+        nbt.setFloat("Health", f);
     }
 
     public void setExhaustionLevel(float f) {

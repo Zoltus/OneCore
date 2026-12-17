@@ -42,12 +42,12 @@ public class Heal implements ICommand {
         if (p != null) {
             AttributeInstance amount = p.getAttribute(Attribute.MAX_HEALTH);
             if (amount != null) {
-                p.setHealth(amount.getDefaultValue());
+                p.setHealth(amount.getValue());
             }
             HEAL_YOU_GOT_HEALED.send(p);
         } else {
             NBTPlayer nbtPlayer = new NBTPlayer(target);
-            nbtPlayer.setHealth(nbtPlayer.getMaxHealth());
+            nbtPlayer.setHealth((float) nbtPlayer.getMaxHealth());
             nbtPlayer.save();
         }
     }
