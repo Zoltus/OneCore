@@ -46,8 +46,10 @@ public class ChatListener implements Listener {
             if (target != null /*&& !player.equals(sender)*/) {
                 matcher.appendReplacement(sb, "");
                 String beforeColor = ChatColor.getLastColors(sb.toString());
-                String continueColor = StringUtils.defaultIfEmpty(beforeColor, "<reset>"); // todo <reset>?
-                sb.append(Config.MENTION_COLOR.get() + target.getDisplayName() + continueColor);
+                String continueColor = StringUtils.defaultIfEmpty(beforeColor, ChatColor.RESET.toString());
+                // Only the mention is formatted, the players own text is never parsed for tags
+                String mention = new LangBuilder(Config.MENTION_COLOR.get() + target.getDisplayName()).buildLegacyString();
+                sb.append(mention).append(continueColor);
 
                 if (Config.MENTION_SOUND_ENABLED.getBoolean()) {
                     Sound sound = Sound.valueOf(Config.MENTION_SOUND.get());
@@ -58,10 +60,7 @@ public class ChatListener implements Listener {
             }
         }
         matcher.appendTail(sb);
-        message = sb.toString();
-        LangBuilder builder = new LangBuilder(message);
-        String colorFormatted = builder.buildLegacyString();
-        e.setMessage(colorFormatted);
+        e.setMessage(sb.toString());
     }
 
     //todo better errorcatch, doesnt work properly
