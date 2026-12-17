@@ -45,24 +45,24 @@ public class Fly implements ICommand {
         if (sender != offP.getPlayer()) {
             FLY_YOU_SWITCHED_TARGET
                     .rb(PLAYER_PH, offP.getName())
-                    .rb(TOGGLE_PH, !result)
+                    .rb(TOGGLE_PH, result)
                     .send(sender);
         }
     }
 
     private boolean setOnlineFly(Player onlTarget, Boolean fly) {
-        boolean flyResult = fly == null ? onlTarget.getAllowFlight() : fly;
-        onlTarget.setAllowFlight(!flyResult);
-        onlTarget.setFlying(!flyResult);
-        FLY_YOUR_FLIGHT_IS_NOW.rb(TOGGLE_PH, !flyResult).send(onlTarget);
+        boolean flyResult = fly == null ? !onlTarget.getAllowFlight() : fly;
+        onlTarget.setAllowFlight(flyResult);
+        onlTarget.setFlying(flyResult);
+        FLY_YOUR_FLIGHT_IS_NOW.rb(TOGGLE_PH, flyResult).send(onlTarget);
         return flyResult;
     }
 
     private boolean setOfflineFly(OfflinePlayer offP, Boolean fly) {
         NBTPlayer nbtPlayer = new NBTPlayer(offP);
-        boolean flyResult = fly == null ? nbtPlayer.getMayfly() : fly;
-        nbtPlayer.setMayfly(!flyResult);
-        nbtPlayer.setFlying(!flyResult);
+        boolean flyResult = fly == null ? !nbtPlayer.getMayfly() : fly;
+        nbtPlayer.setMayfly(flyResult);
+        nbtPlayer.setFlying(flyResult);
         nbtPlayer.save();
         return flyResult;
     }
