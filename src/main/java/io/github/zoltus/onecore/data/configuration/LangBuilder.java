@@ -6,6 +6,8 @@ import io.github.zoltus.onecore.player.User;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.md_5.bungee.api.ChatColor;
 import org.bukkit.command.CommandSender;
@@ -45,18 +47,33 @@ public class LangBuilder {
         return this;
     }
 
+    /**
+     * Fills the placeholders. The prefix and config values are trusted and inserted as they are,
+     * other values (player names, home names, messages...) are only added as MiniMessage
+     * placeholders, so tags in them are shown as text instead of being parsed.
+     *
+     * @param resolvers gets a placeholder for each untrusted value
+     */
     @NotNull
-    public String buildString() {
+    private String buildTemplate(TagResolver.Builder resolvers) {
         String colorTemplate = Lang.VARIABLE_COLOR.get();
         StringBuilder sb = new StringBuilder(baseLangEntry);
-        // Always replace {p} with the prefix
-
+        int tagIndex = 0;
         for (Map.Entry<PlaceHolder, Object> entry : replacements.entrySet()) {
             String placeholder = entry.getKey().getPlaceholder();
             Object value = entry.getValue();
             String valueStr = (value instanceof IConfig config) ? config.get() : Objects.toString(value, "");
+            String inserted;
+            if (entry.getKey() == PlaceHolder.PREFIX_PH || value instanceof IConfig) {
+                inserted = valueStr;
+            } else {
+                String tag = "onecore_value_" + tagIndex++;
+                // Legacy colors in values like display names still work
+                resolvers.resolver(Placeholder.component(tag, lcs.deserialize(valueStr.replace('§', '&'))));
+                inserted = "<" + tag + ">";
+            }
             // Create the final colored replacement value string
-            String coloredValue = colorTemplate.replace("<variable>", valueStr);
+            String coloredValue = colorTemplate.replace("<variable>", inserted);
             // Replace placeholders
             int index = sb.indexOf(placeholder);
             while (index != -1) {
@@ -89,10 +106,11 @@ public class LangBuilder {
     }
 
     public Component buildComponent() {
-        TextComponent deserialize = lcs.deserialize(buildString());
+        TagResolver.Builder resolvers = TagResolver.builder();
+        TextComponent deserialize = lcs.deserialize(buildTemplate(resolvers));
         String format = mm.serialize(deserialize);
         String replace = format.replace("\\<", "<"); //Removes escapes \
         replace = replace.replace("§f", ""); // replace random &f which minimessage adds for no reason
-        return mm.deserialize(replace);
+        return mm.deserialize(replace, resolvers.build());
     }
 }
