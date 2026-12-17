@@ -42,7 +42,7 @@ public class PWeather implements ICommand {
         WeatherMode weatherMode = weatherType.weather();
         switch (weatherMode) {
             case CLEAR -> target.setPlayerWeather(WeatherType.CLEAR);
-            case STORM -> target.setPlayerWeather(WeatherType.DOWNFALL);
+            case RAIN, STORM -> target.setPlayerWeather(WeatherType.DOWNFALL);
             case NONE -> target.resetPlayerWeather();
         }
         if (sender != target) {
