@@ -197,7 +197,7 @@ public class SQLiteImpl implements Database {
         }
         String sql = """
                 SELECT players.uuid, balances.balance
-                    FROM players LEFT JOIN balances ON players.uuid = balances.uuid ORDER BY balances.balance;""";
+                    FROM players LEFT JOIN balances ON players.uuid = balances.uuid ORDER BY balances.balance DESC;""";
         try (Connection con = connection()
              ; PreparedStatement playerStm = con.prepareStatement(sql)
              ; ResultSet rsPlayer = playerStm.executeQuery()) {

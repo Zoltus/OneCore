@@ -8,10 +8,11 @@ import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 import static io.github.zoltus.onecore.data.configuration.yamls.Lang.SEEN_DATE_FORMAT;
 
@@ -38,29 +39,24 @@ public class PapiExpansion extends PlaceholderExpansion {
 
     @Override
     public String onRequest(OfflinePlayer player, String params) {
-        Map<UUID, Double> balances = OneEconomy.getBalances();
         String[] split = params.split("_");
         String baltopName = "baltopname";
         String baltopBalance = "baltopbalance";
         String type = split[0];
         if (type.equals(baltopName) || type.equals(baltopBalance)) {
             //Defaults to baltop1
-            int rank = NumberUtils.toInt(split[1]) - 1;
-            if (rank < 0) {
-                rank = 0;
+            int rank = split.length > 1 ? Math.max(NumberUtils.toInt(split[1]) - 1, 0) : 0;
+            // Copy, baltop is sorted richest first and refreshed from another thread
+            List<Map.Entry<UUID, Double>> top = new ArrayList<>(OneEconomy.getBalanceTop().entrySet());
+            if (rank >= top.size()) {
+                return type.equals(baltopName) ? "none" : "0.0";
             }
-            int index = 0;
-            for (Map.Entry<UUID, Double> entry : balances.entrySet()) {
-                if (index == rank) {
-                    if (split[0].equals(baltopName)) {
-                        return Bukkit.getOfflinePlayer(entry.getKey().toString()).getName();
-                    } else if (split[0].equals(baltopBalance)) {
-                        return entry.getValue().toString();
-                    }
-                }
-                index++;
+            Map.Entry<UUID, Double> entry = top.get(rank);
+            if (type.equals(baltopName)) {
+                String name = Bukkit.getOfflinePlayer(entry.getKey()).getName();
+                return name == null ? "none" : name;
             }
-            return type.equals(baltopName) ? "none" : "0.0";
+            return entry.getValue().toString();
         } else if (type.equals("timeleft")) {
             long time = NumberUtils.toInt(split[1]);
 

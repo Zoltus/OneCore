@@ -129,9 +129,9 @@ public class Economy implements ICommand {
         CommandAPICommand baltopPage = new CommandAPICommand(ECONOMY_BALTOP_LABEL.asLegacyString())
                 .withAliases(ECONOMY_BALTOP_ALIASES.getAsArray())
                 .withPermission(ECONOMY_BALTOP_PERMISSION.asPermission())
-                .withArguments(new IntegerArgument("page"))//todo to variable
+                .withArguments(new IntegerArgument("page", 1))//todo to variable
                 .executesPlayer((sender, args) -> {
-                    int page = (int) args.get(0);
+                    int page = (int) args.get(0) - 1;
                     printBalances(sender, page);
                 });
 
