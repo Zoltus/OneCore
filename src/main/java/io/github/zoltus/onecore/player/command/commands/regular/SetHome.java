@@ -9,32 +9,31 @@ import io.github.zoltus.onecore.player.command.Command;
 import io.github.zoltus.onecore.player.command.ICommand;
 import io.github.zoltus.onecore.player.command.arguments.OfflinePlayerArgument;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
-import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 
 import static io.github.zoltus.onecore.data.configuration.PlaceHolder.HOME_PH;
 import static io.github.zoltus.onecore.data.configuration.PlaceHolder.PLAYER_PH;
 
 public class SetHome implements ICommand {
 
-    //todo homelimit test, todo swap  home and player arg
+    //todo homelimit test
     //todo äö support, switch to textarg?
     @Override
     public void init() {
         //sethome <home>
-        Argument<?> arg1 = new StringArgument(Lang.NODES_HOME_NAME.get())
+        Argument<?> homeArg = new StringArgument(Lang.NODES_HOME_NAME.get())
                 .executesPlayer((p, args) -> {
-                    //This arg can be in arg 0 or 1 position
-                    Object arg = args.args().length == 1 ? args.get(0) : args.get(1);
-                    setHome(p, p, (String) arg);
+                    setHome(p, p, (String) args.get(0));
                 });
-        //sethome <home> <player>
-        Argument<?> arg0 = new OfflinePlayerArgument()
+        //sethome <player> <home>
+        Argument<?> playerArg = new OfflinePlayerArgument()
                 .withPermission(Commands.SETHOME_PERMISSION_OTHER.asPermission())
-                .executes((sender, args) -> {
-                    OfflinePlayer offP = (OfflinePlayer) args.get(0);
-                    setHome(sender, offP, (String) args.get(1));
-                });
+                .then(new StringArgument(Lang.NODES_HOME_NAME.get())
+                        .executesPlayer((p, args) -> {
+                            setHome(p, (OfflinePlayer) args.get(0), (String) args.get(1));
+                        }));
         //sethome
         new Command(Commands.SETHOME_LABEL)
                 .withPermission(Commands.SETHOME_PERMISSION)
@@ -42,24 +41,27 @@ public class SetHome implements ICommand {
                 .executesPlayer((p, args) -> {
                     setHome(p, p, null);
                 })
-                .then(arg1)
-                .then(arg0.then(arg1))
+                .then(homeArg)
+                .then(playerArg)
                 .override();
     }
 
-    private void setHome(CommandSender sender, OfflinePlayer offP, String home) {
+    /**
+     * Sets home to the senders location, so it works for offline players too
+     */
+    private void setHome(Player sender, OfflinePlayer offP, String home) {
         User target = User.of(offP);
         if (target == null) {
             Lang.PLAYER_NEVER_VISITED_SERVER.send(sender);
         } else {
+            Location loc = sender.getLocation();
             //Async because sethome scans permissions and if user has lot it could slow down the server.
             Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
                 boolean isSelf = sender.getName().equals(offP.getName());
-                boolean canHaveMoreHomes = target.hasFreeHomeSlot();
                 String finalHome = home == null ? Commands.HOME_DEFAULT_NAME.get() : home;
 
-                if ((target.hasHome(finalHome) || canHaveMoreHomes) || !isSelf) {
-                    target.setHome(finalHome, target.getPlayer().getLocation());
+                if (!isSelf || target.hasHome(finalHome) || target.hasFreeHomeSlot()) {
+                    target.setHome(finalHome, loc);
                     Lang.SETHOME_SET.rb(HOME_PH, finalHome).send(target);
                 } else {
                     Lang.SETHOME_FULL_HOMES.send(target);
