@@ -25,11 +25,11 @@ public class SQLiteImpl implements Database {
     private SQLiteImpl(OneCore plugin) {
         plugin.getLogger().info("Loading database...");
         this.plugin = plugin;
-        this.connection = connection();
         this.config.setJournalMode(SQLiteConfig.JournalMode.WAL);
         this.config.setTempStore(SQLiteConfig.TempStore.MEMORY);
         this.config.setSynchronous(SQLiteConfig.SynchronousMode.NORMAL);
         this.config.setPragma(SQLiteConfig.Pragma.FOREIGN_KEYS, "1");
+        this.connection = connection();
         createTables();
         initAutoSave();
     }
@@ -40,7 +40,7 @@ public class SQLiteImpl implements Database {
     }
 
     @Override
-    public Connection connection() {
+    public synchronized Connection connection() {
         try {
             String url = "jdbc:sqlite:" + plugin.getDataFolder() + "/database.db";
             return connection = connection == null
@@ -51,7 +51,7 @@ public class SQLiteImpl implements Database {
     }
 
     @Override
-    public void closeConnection() {
+    public synchronized void closeConnection() {
         try {
             if (connection != null && !connection.isClosed()) {
                 connection.close();
@@ -62,8 +62,8 @@ public class SQLiteImpl implements Database {
     }
 
     @Override
-    public void createTables() {
-        try (Connection con = connection(); Statement stmt = con.createStatement()) {
+    public synchronized void createTables() {
+        try (Statement stmt = connection().createStatement()) {
             String players = """
                     CREATE TABLE IF NOT EXISTS players (
                         uuid       CHAR(36) NOT NULL UNIQUE,
@@ -128,20 +128,22 @@ public class SQLiteImpl implements Database {
     }
 
       /**
-     * Saves users which has been edited to database there has been changes on their data
+     * Saves users which has been edited to database there has been changes on their data.
+     * All methods using the shared connection are synchronized, so saves, loads and baltop
+     * updates from different threads cant run at the same time.
      */
-    public void saveData() {
+    public synchronized void saveData() {
         final String sqlPlayers = "INSERT OR REPLACE INTO players(uuid, tpenabled, isvanished, isgod) VALUES (?, ?, ?, ?)";
         final String sqlClearHomes = "DELETE FROM homes WHERE uuid = ?;";
         final String sqlHomes = "INSERT OR REPLACE INTO homes(uuid, name, world, x, y, z, yaw, pitch) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         final String sqlBalances = "INSERT OR REPLACE INTO balances(uuid, balance) VALUES (?, ?)";
-        try (Connection con = connection()
-             ; PreparedStatement playerStmt = con.prepareStatement(sqlPlayers)
+        Connection con = connection();
+        try (PreparedStatement playerStmt = con.prepareStatement(sqlPlayers)
              ; PreparedStatement clearStmt = con.prepareStatement(sqlClearHomes)
              ; PreparedStatement homeStmt = con.prepareStatement(sqlHomes)
              ; PreparedStatement balanceStmt = con.prepareStatement(sqlBalances)) {
-            //con.setAutoCommit(false);
-            User.getUsers().forEach((key, user) -> {
+            con.setAutoCommit(false);
+            User.getUsers().forEach((_, user) -> {
                 String uuid = user.getUniqueId().toString();
                 try {
                     handleUserSettings(playerStmt, uuid, user);
@@ -155,17 +157,24 @@ public class SQLiteImpl implements Database {
             balanceStmt.executeBatch();
             clearStmt.executeBatch();
             homeStmt.executeBatch();
-            //con.commit();
-            //con.setAutoCommit(true);
-        } catch (SQLException e) {
-            //e.printStackTrace();
+            con.commit();
+        } catch (SQLException | DatabaseException e) {
+            try {
+                con.rollback();
+            } catch (SQLException ignored) {
+            }
             throw new DatabaseException("§4Error saving players!\n §c" + e.getMessage());
+        } finally {
+            try {
+                con.setAutoCommit(true);
+            } catch (SQLException ignored) {
+            }
         }
         updateBalTop();
     }
 
     @Override
-    public void loadData() {
+    public synchronized void loadData() {
         long l = System.currentTimeMillis();
         plugin.getLogger().info("Caching users");
         String sql = """
@@ -173,8 +182,8 @@ public class SQLiteImpl implements Database {
                     FROM players LEFT JOIN balances ON players.uuid = balances.uuid;""";
         //Homes needs to be separate, otherwise it would return duplicate data
         String sqlHomes = "SELECT * from homes;";
-        try (Connection con = connection()
-             ; PreparedStatement playerStm = con.prepareStatement(sql)
+        Connection con = connection();
+        try (PreparedStatement playerStm = con.prepareStatement(sql)
              ; PreparedStatement homeStm = con.prepareStatement(sqlHomes)
              ; ResultSet rsPlayer = playerStm.executeQuery()
              ; ResultSet rshomes = homeStm.executeQuery()) {
@@ -191,15 +200,15 @@ public class SQLiteImpl implements Database {
     }
 
     @Override
-    public void updateBalTop() {
+    public synchronized void updateBalTop() {
         if (plugin.getVault() == null) {
             return;
         }
         String sql = """
                 SELECT players.uuid, balances.balance
                     FROM players LEFT JOIN balances ON players.uuid = balances.uuid ORDER BY balances.balance DESC;""";
-        try (Connection con = connection()
-             ; PreparedStatement playerStm = con.prepareStatement(sql)
+        Connection con = connection();
+        try (PreparedStatement playerStm = con.prepareStatement(sql)
              ; ResultSet rsPlayer = playerStm.executeQuery()) {
             Map<UUID, Double> balanceTop = OneEconomy.getBalanceTop();
             //Clear baltop
