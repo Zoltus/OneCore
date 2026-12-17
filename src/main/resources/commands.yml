@@ -219,7 +219,7 @@ Data:
   reload:
     enabled: true
     label: reload
-    permission: onecore.reload
+    permission: reload
     aliases: []
   #  - examplealias1
   repair:
