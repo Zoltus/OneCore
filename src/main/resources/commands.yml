@@ -35,6 +35,7 @@ Data:
     balance:
       label: balance
       permission: balance
+      permission-other: balance.other
       aliases:
         - bal
     baltop:

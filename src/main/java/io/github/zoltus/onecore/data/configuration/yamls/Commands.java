@@ -34,6 +34,7 @@ public enum Commands implements IConfig {
     ECONOMY_BALANCE_ALIASES("economy.balance.aliases"),
     ECONOMY_BALANCE_LABEL("economy.balance.label"),
     ECONOMY_BALANCE_PERMISSION("economy.balance.permission"),
+    ECONOMY_BALANCE_PERMISSION_OTHER("economy.balance.permission-other"),
     ECONOMY_BALTOP_ALIASES("economy.baltop.aliases"),
     ECONOMY_BALTOP_LABEL("economy.baltop.label"),
     ECONOMY_BALTOP_PERMISSION("economy.baltop.permission"),

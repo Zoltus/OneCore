@@ -35,7 +35,7 @@ public class Economy implements ICommand {
         CommandAPICommand balanceOther = new CommandAPICommand(ECONOMY_BALANCE_LABEL.asLegacyString())
                 .withAliases(ECONOMY_BALANCE_ALIASES.getAsArray())
                 .withPermission(ECONOMY_BALANCE_PERMISSION.asPermission())
-                .withArguments(new UserArgument())
+                .withArguments(new UserArgument().withPermission(ECONOMY_BALANCE_PERMISSION_OTHER.asPermission()))
                 .executes((sender, args) -> {
                     handleBalance(sender, (User) args.get(0));
                 });
