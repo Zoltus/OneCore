@@ -63,7 +63,10 @@ public class SQLiteImpl implements Database {
 
     @Override
     public synchronized void createTables() {
-        try (Statement stmt = connection().createStatement()) {
+        // Shared connection, closed in closeConnection()
+        //noinspection resource
+        Connection con = connection();
+        try (Statement stmt = con.createStatement()) {
             String players = """
                     CREATE TABLE IF NOT EXISTS players (
                         uuid       CHAR(36) NOT NULL UNIQUE,
@@ -184,6 +187,8 @@ public class SQLiteImpl implements Database {
                     FROM players LEFT JOIN balances ON players.uuid = balances.uuid;""";
         //Homes needs to be separate, otherwise it would return duplicate data
         String sqlHomes = "SELECT * from homes;";
+        // Shared connection, closed in closeConnection()
+        //noinspection resource
         Connection con = connection();
         try (PreparedStatement playerStm = con.prepareStatement(sql)
              ; PreparedStatement homeStm = con.prepareStatement(sqlHomes)
@@ -209,6 +214,8 @@ public class SQLiteImpl implements Database {
         String sql = """
                 SELECT players.uuid, balances.balance
                     FROM players LEFT JOIN balances ON players.uuid = balances.uuid ORDER BY balances.balance DESC;""";
+        // Shared connection, closed in closeConnection()
+        //noinspection resource
         Connection con = connection();
         try (PreparedStatement playerStm = con.prepareStatement(sql)
              ; ResultSet rsPlayer = playerStm.executeQuery()) {
