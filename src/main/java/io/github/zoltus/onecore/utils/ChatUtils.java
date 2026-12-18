@@ -34,7 +34,7 @@ public class ChatUtils {
      * @return returns converted message
      */
     public static String toNormal(String message) {
-        message = message.replaceAll("§", "&");
+        message = message.replace("§", "&");
         Matcher matcher = pattern2.matcher(message);
         StringBuilder sb = new StringBuilder(message);
         while (matcher.find()) {

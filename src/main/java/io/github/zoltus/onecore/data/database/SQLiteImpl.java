@@ -137,6 +137,8 @@ public class SQLiteImpl implements Database {
         final String sqlClearHomes = "DELETE FROM homes WHERE uuid = ?;";
         final String sqlHomes = "INSERT OR REPLACE INTO homes(uuid, name, world, x, y, z, yaw, pitch) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         final String sqlBalances = "INSERT OR REPLACE INTO balances(uuid, balance) VALUES (?, ?)";
+        // Shared connection, closed in closeConnection()
+        //noinspection resource
         Connection con = connection();
         try (PreparedStatement playerStmt = con.prepareStatement(sqlPlayers)
              ; PreparedStatement clearStmt = con.prepareStatement(sqlClearHomes)
@@ -251,12 +253,12 @@ public class SQLiteImpl implements Database {
             PreLocation home = homeEntry.getValue();
             homeStmt.setString(1, user.getUniqueId().toString());
             homeStmt.setString(2, name);
-            homeStmt.setString(3, home.getWorldName());
-            homeStmt.setDouble(4, home.getX());
-            homeStmt.setDouble(5, home.getY());
-            homeStmt.setDouble(6, home.getZ());
-            homeStmt.setFloat(7, home.getYaw());
-            homeStmt.setFloat(8, home.getPitch());
+            homeStmt.setString(3, home.worldName());
+            homeStmt.setDouble(4, home.x());
+            homeStmt.setDouble(5, home.y());
+            homeStmt.setDouble(6, home.z());
+            homeStmt.setFloat(7, home.yaw());
+            homeStmt.setFloat(8, home.pitch());
             homeStmt.addBatch();
         }
     }

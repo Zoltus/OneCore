@@ -99,7 +99,7 @@ public class LangBuilder {
     }
 
     public String buildLegacyString() {
-        baseLangEntry = baseLangEntry.replaceAll("§", "&");
+        baseLangEntry = baseLangEntry.replace("§", "&");
         Component component = buildComponent();
         String serialize = lcs.serialize(component);
         return ChatColor.translateAlternateColorCodes('&', serialize);

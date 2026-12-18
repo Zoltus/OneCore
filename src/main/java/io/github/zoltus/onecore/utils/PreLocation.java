@@ -1,6 +1,5 @@
 package io.github.zoltus.onecore.utils;
 
-import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 
@@ -8,12 +7,7 @@ import org.bukkit.Location;
  * PreLocation, Location without world, only world name
  * so it can be created before worlds are loaded
  */
-@Getter
-public class PreLocation {
-    private final String worldName;
-    private final double x, y, z;
-    private final float yaw, pitch;
-
+public record PreLocation(String worldName, double x, double y, double z, float yaw, float pitch) {
     public PreLocation(Location loc) {
         this(loc.getWorld() == null ? null :
                         loc.getWorld().getName(),
@@ -22,15 +16,6 @@ public class PreLocation {
                 loc.getZ(),
                 loc.getYaw(),
                 loc.getPitch());
-    }
-
-    public PreLocation(String world, double x, double y, double z, float yaw, float pitch) {
-        this.worldName = world;
-        this.x = x;
-        this.y = y;
-        this.z = z;
-        this.yaw = yaw;
-        this.pitch = pitch;
     }
 
     public Location toLocation() {

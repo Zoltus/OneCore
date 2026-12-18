@@ -29,7 +29,7 @@ public class NBTPlayer {
 
     public NBTPlayer(UUID uuid) {
         this.nbt = getNBTFile(uuid);
-        this.world = Bukkit.getWorlds().get(0);
+        this.world = Bukkit.getWorlds().getFirst();
         if (nbt == null) {
             throw new NbtApiException("§cPlayers NBTFile not found!", null);
         } else {
@@ -202,7 +202,7 @@ public class NBTPlayer {
     }
 
     public float getYaw() {
-        return nbt.getFloatList("Rotation").get(0);
+        return nbt.getFloatList("Rotation").getFirst();
     }
 
     public float getPitch() {

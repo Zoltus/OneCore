@@ -20,9 +20,7 @@ public class TeleportHandler implements Listener {
         Location fromLoc = e.getFrom();
         Location toLoc = e.getTo();
         User user = User.of(p);
-        if (toLoc != null
-                && user.getTeleport() != null
-                && !fromLoc.getBlock().equals(toLoc.getBlock())) {
+        if (user.getTeleport() != null && !fromLoc.getBlock().equals(toLoc.getBlock())) {
             DelayedTeleport teleport = user.getTeleport();
             if (teleport != null) {
                 user.getTeleport().cancel(TP_CANCELLED_BY_MOVEMENT);

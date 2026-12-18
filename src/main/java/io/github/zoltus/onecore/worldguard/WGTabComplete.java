@@ -48,7 +48,7 @@ public class WGTabComplete implements Listener {
             //rg <complete>
             if (args.length == 2) {
                 completions = wgCommands;
-                ///rg <action> <complete>
+                //rg <action> <complete>
             } else if (args.length == 3 && StringUtils.startsWithAny(args[1], wgRegionCommands)) {
                 Set<String> regions = rgManager.getRegions().keySet();
                 //Convert allRegions to arraylist:
