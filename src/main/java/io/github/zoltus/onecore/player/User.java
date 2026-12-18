@@ -126,10 +126,6 @@ public class User {
         }
     }
 
-    public void setVanished(boolean vanished) {
-        this.isVanished = vanished;
-    }
-
     /*
      * Homes
      */
