@@ -69,17 +69,18 @@ public class WGFlags implements Listener {
         }
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onBlockBreak(BlockBreakEvent e) {
-        if (!hasBypass(e.getPlayer()) && hasBlock(BLOCK_BREAK_WHITELIST, e.getBlock())) {
-            e.setCancelled(true);
+        if (e.isCancelled() && hasBlock(BLOCK_BREAK_WHITELIST, e.getBlock())) {
+            e.setCancelled(false);
         }
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onBlockPlace(BlockPlaceEvent e) {
-        if (!hasBypass(e.getPlayer()) && hasBlock(BLOCK_PLACE_WHITELIST, e.getBlock())) {
-            e.setCancelled(true);
+        if (e.isCancelled() && hasBlock(BLOCK_PLACE_WHITELIST, e.getBlock())) {
+            e.setBuild(true);
+            e.setCancelled(false);
         }
     }
 
@@ -95,10 +96,6 @@ public class WGFlags implements Listener {
             }
         }
         return false;
-    }
-
-    private boolean hasBypass(Player p) {
-        return sessionManager.hasBypass(worldGuardPlugin.wrapPlayer(p), BukkitAdapter.adapt(p.getWorld()));
     }
 
     private boolean flagApplies(Location location, StateFlag flag) {

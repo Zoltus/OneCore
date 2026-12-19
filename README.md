@@ -137,8 +137,8 @@ The `onecore.` prefix can be changed with `permission-prefix` in config.yml.
 
 ## WorldGuard Flags
 - `hanging-physics` Set to deny to stop paintings & item frames from breaking by physics
-- `block-break-whitelist` Blocks that can't be broken in the region
-- `block-place-whitelist` Blocks that can't be placed in the region
+- `block-break-whitelist` Blocks that can be broken in the region even if building is denied
+- `block-place-whitelist` Blocks that can be placed in the region even if building is denied
 
 ## Default Configs
 
