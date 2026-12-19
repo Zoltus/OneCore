@@ -96,7 +96,7 @@ A comprehensive essential commands plugin for Minecraft servers, providing core 
 | /pay                             | \<player> \<amount>                                    | onecore.pay                                                                                   | true            |
 | /economy give                    | \<player> \<amount>                                    | onecore.economy<br>onecore.give                                                               | true            |
 | /economy set                     | \<player> \<amount>                                    | onecore.economy<br>onecore.set                                                                | true            |
-| /economy take                    | \<player> \<amount>                                    | onecore.economy<br>onecore.set                                                                | true            |
+| /economy take                    | \<player> \<amount>                                    | onecore.economy<br>onecore.take                                                               | true            |
 | /economy transfer                | \<player> \<player> \<amount>                          | onecore.economy<br>onecore.transfer                                                           | true            |
 | /enderchest                      | \<player>                                              | onecore.enderchest<br>onecore.enderchest.other<br>onecore.enderchest.edit                     | true            |
 | /home                            | \<player> \<name>                                      | onecore.home<br>onecore.home.other                                                            | true            |
@@ -287,7 +287,7 @@ Data:
     #  - examplealias1
     take:
       label: take
-      permission: set
+      permission: take
       aliases: []
     #  - examplealias1
     transfer:

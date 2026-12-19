@@ -60,7 +60,7 @@ Data:
     #  - examplealias1
     take:
       label: take
-      permission: set
+      permission: take
       aliases: []
     #  - examplealias1
     transfer:

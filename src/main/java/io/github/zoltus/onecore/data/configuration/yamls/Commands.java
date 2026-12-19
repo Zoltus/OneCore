@@ -234,7 +234,7 @@ public enum Commands implements IConfig {
     TP_PERMISSION("tp.permission"),
     TP_PERMISSION_OTHER("tp.permission-other"),
     VANISH_ENABLED("vanish.enabled"),
-    VANISH_ALIASES("tp.aliases"),
+    VANISH_ALIASES("vanish.aliases"),
     VANISH_LABEL("vanish.label"),
     VANISH_PERMISSION("vanish.permission"),
     VANISH_PERMISSION_OTHER("vanish.permission-other"),
