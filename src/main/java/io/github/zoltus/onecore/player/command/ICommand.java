@@ -7,6 +7,7 @@ import io.github.zoltus.onecore.data.configuration.IConfig;
 import io.github.zoltus.onecore.data.configuration.Yamls;
 import org.apache.commons.lang3.ArrayUtils;
 import org.bukkit.Bukkit;
+import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 
 public interface ICommand extends IArgument {
@@ -21,6 +22,13 @@ public interface ICommand extends IArgument {
             Bukkit.getServer().getPluginManager().registerEvents((Listener) this, plugin);
         }
         init();
+    }
+
+    //Removes listeners on reload, commands with tasks override this to cancel them too
+    default void unregister() {
+        if (this instanceof Listener listener) {
+            HandlerList.unregisterAll(listener);
+        }
     }
 
     /**

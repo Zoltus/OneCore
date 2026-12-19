@@ -165,7 +165,8 @@ Data:
     time-format: HH:mm:ss
     your-playtime: '{p} Sinun peliaikasi on <time>.'
   reload:
-    reloaded: '{p} Files reloaded!'
+    failed: '{p} Uudelleen lataus epäonnistui, katso console!'
+    reloaded: '{p} Asetukset uudelleen ladattu!'
   repair:
     # <slot>
     nothing-to-fix: '{p} Mitään korjattavaa ei löytynyt sijainnissa <slot>.'

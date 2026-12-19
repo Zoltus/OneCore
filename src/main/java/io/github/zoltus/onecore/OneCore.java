@@ -5,11 +5,11 @@ import de.tr7zw.changeme.nbtapi.NBTContainer;
 import dev.jorel.commandapi.CommandAPI;
 import dev.jorel.commandapi.CommandAPIPaperConfig;
 import io.github.zoltus.onecore.data.BackupHandler;
-import io.github.zoltus.onecore.data.configuration.yamls.Commands;
-import io.github.zoltus.onecore.data.configuration.yamls.Config;
+import io.github.zoltus.onecore.data.configuration.Yamls;
 import io.github.zoltus.onecore.data.database.Database;
 import io.github.zoltus.onecore.data.database.SQLiteImpl;
 import io.github.zoltus.onecore.economy.EconomyHandler;
+import io.github.zoltus.onecore.economy.OneEconomy;
 import io.github.zoltus.onecore.listeners.*;
 import io.github.zoltus.onecore.listeners.tweaks.KickedForSpamming;
 import io.github.zoltus.onecore.listeners.tweaks.TeleportVelocity;
@@ -28,6 +28,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
+import java.util.stream.Stream;
 
 @Getter
 public final class OneCore extends JavaPlugin {
@@ -112,8 +113,9 @@ public final class OneCore extends JavaPlugin {
         }
         //Unregisters all cmds on unload. Trying to support reloading plugin.
         if (commandApiLoaded) {
-            List.copyOf(CommandAPI.getRegisteredCommands())
-                    .forEach(cmd -> CommandAPI.unregister(cmd.commandName(), true));
+            if (commandHandler != null) {
+                commandHandler.unregisterAll();
+            }
             CommandAPI.onDisable();
             commandApiLoaded = false;
         }
@@ -121,6 +123,24 @@ public final class OneCore extends JavaPlugin {
         if (database != null) {
             database.closeConnection();
         }
+    }
+
+    /**
+     * Reloads all files and applies them without a restart, used by /onecore reload.
+     * Must be called on the main thread.
+     */
+    public void reload() {
+        Stream.of(Yamls.values()).forEach(yaml -> yaml.getYml().reload());
+        Economy oldVault = vault;
+        this.vault = EconomyHandler.hook(this);
+        // Balances are only loaded to OneEconomy while it is hooked, so load them if it was just enabled
+        if (vault instanceof OneEconomy && !(oldVault instanceof OneEconomy)) {
+            database.loadBalances();
+        }
+        database.initAutoSave();
+        backupHandler.reload();
+        // Last, commands use the reloaded files and economy
+        commandHandler.reload();
     }
 
     private void sendArt() {
@@ -137,15 +157,13 @@ public final class OneCore extends JavaPlugin {
 
     private void registerListeners() {
         plugin.getLogger().info("Registering listeners...");
-        //Adds listeners to list if enabled and then registers them.
+        // Always registered, they check their settings themselves so /onecore reload can toggle them
         List<Listener> list = new ArrayList<>();
-        if (Commands.INVSEE_ENABLED.getBoolean() || Commands.ENDER_CHEST_ENABLED.getBoolean())
-            list.add(new InvseeHandler());
-        if (Config.TELEPORT_VELOCITY_RESET.getBoolean())
-            list.add(new TeleportVelocity());
         if (worldGuardFlags != null)
             list.add(worldGuardFlags);
         list.addAll(List.of(
+                new InvseeHandler(),
+                new TeleportVelocity(),
                 new ChatListener(),
                 new SignListener(plugin),
                 new JoinListener(plugin),

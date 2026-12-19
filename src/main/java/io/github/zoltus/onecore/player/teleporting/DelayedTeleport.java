@@ -15,7 +15,6 @@ import static io.github.zoltus.onecore.data.configuration.yamls.Lang.TP_TARGET_Q
 public class DelayedTeleport {
 
     private static final OneCore plugin = OneCore.getPlugin();
-    private static final int DELAY = TELEPORT_DELAY.getInt();
 
     private Location loc;
     private final User user;
@@ -37,7 +36,8 @@ public class DelayedTeleport {
 
     //Todo offline support, mayby on quitevent finish teleport, and cancel task?
     private BukkitTask start() {
-        TP_STARTED.rb(SECONDS_PH, DELAY).send(user);
+        int delay = TELEPORT_DELAY.getInt();
+        TP_STARTED.rb(SECONDS_PH, delay).send(user);
         return Bukkit.getScheduler().runTaskLater(plugin, () -> {
             //If target is set and isnt online
             if (target != null && !target.isOnline()) {
@@ -50,7 +50,7 @@ public class DelayedTeleport {
                 }
             }
             user.setTeleport(null);
-        }, 20L * DELAY);
+        }, 20L * delay);
     }
 
     public void cancel(Lang reason) {

@@ -11,11 +11,22 @@ import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.scheduler.BukkitTask;
 
 import static io.github.zoltus.onecore.data.configuration.PlaceHolder.*;
 import static io.github.zoltus.onecore.data.configuration.yamls.Lang.*;
 
 public class Vanish implements ICommand {
+
+    private BukkitTask actionBarTask;
+
+    @Override
+    public void unregister() {
+        if (actionBarTask != null) {
+            actionBarTask.cancel();
+        }
+        ICommand.super.unregister();
+    }
 
     @Override
     public void init() {
@@ -35,7 +46,7 @@ public class Vanish implements ICommand {
                 .override();
 
         //Refresh vanished players action bar every 2.5s same for godmode?
-        Bukkit.getScheduler().runTaskTimerAsynchronously(plugin,
+        actionBarTask = Bukkit.getScheduler().runTaskTimerAsynchronously(plugin,
                 () -> Bukkit.getOnlinePlayers().forEach(this::sendActionBar), 0, 50);
     }
 

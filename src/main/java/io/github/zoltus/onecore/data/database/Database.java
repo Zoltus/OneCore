@@ -15,6 +15,8 @@ public interface Database {
 
     void loadData();
 
+    void loadBalances();
+
     void updateBalTop();
 
 }

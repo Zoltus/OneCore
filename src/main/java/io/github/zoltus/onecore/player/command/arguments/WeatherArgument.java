@@ -14,13 +14,6 @@ import java.util.stream.Stream;
 
 public class WeatherArgument extends CustomArgument<WeatherInput, String> implements IArgument {
 
-    private final static String[] rain_aliases = Commands.WEATHER_RAIN_ALIASES.getAsArray();
-    private final static String[] clear_aliases = Commands.WEATHER_CLEAR_ALIASES.getAsArray();
-    //Added only if server weather
-    private final static String[] storm_aliases = Commands.WEATHER_STORM_ALIASES.getAsArray();
-    //Added only if player weather
-    private final static String[] reset_aliases = Commands.PWEATHER_RESET_ALIASES.getAsArray();
-
     public WeatherArgument(boolean isPlayerWeather) {
         this(isPlayerWeather, "");
     }
@@ -29,13 +22,13 @@ public class WeatherArgument extends CustomArgument<WeatherInput, String> implem
         super(new StringArgument(Lang.NODES_WEATHER.get() + add), info -> {
             String input = info.input();
             WeatherMode weatherMode;
-            if (isPlayerWeather && containsIgnoreCase(reset_aliases, input.toLowerCase())) {
+            if (isPlayerWeather && containsIgnoreCase(Commands.PWEATHER_RESET_ALIASES.getAsArray(), input)) {
                 weatherMode = WeatherMode.NONE;
-            }else if (containsIgnoreCase(rain_aliases, input.toLowerCase())) {
+            } else if (containsIgnoreCase(Commands.WEATHER_RAIN_ALIASES.getAsArray(), input)) {
                 weatherMode = WeatherMode.RAIN;
-            } else if (containsIgnoreCase(clear_aliases, input.toLowerCase())) {
+            } else if (containsIgnoreCase(Commands.WEATHER_CLEAR_ALIASES.getAsArray(), input)) {
                 weatherMode = WeatherMode.CLEAR;
-            } else if (!isPlayerWeather && containsIgnoreCase(storm_aliases, input.toLowerCase())) {
+            } else if (!isPlayerWeather && containsIgnoreCase(Commands.WEATHER_STORM_ALIASES.getAsArray(), input)) {
                 weatherMode = WeatherMode.STORM;
             } else {
                 throw CustomArgumentException.fromAdventureComponent(new LangBuilder(Lang.WEATHER_INVALID_WEATHER).buildComponent());
@@ -43,11 +36,12 @@ public class WeatherArgument extends CustomArgument<WeatherInput, String> implem
             return new WeatherInput(input, weatherMode);
         });
         replaceSuggestions(ArgumentSuggestions.strings(info -> {
-            String[] allAliases = ArrayUtils.addAll(rain_aliases, clear_aliases);
+            String[] allAliases = ArrayUtils.addAll(Commands.WEATHER_RAIN_ALIASES.getAsArray(), Commands.WEATHER_CLEAR_ALIASES.getAsArray());
+            //Storm only for server weather, reset only for player weather
             if (!isPlayerWeather) {
-                allAliases = ArrayUtils.addAll(allAliases, storm_aliases);
+                allAliases = ArrayUtils.addAll(allAliases, Commands.WEATHER_STORM_ALIASES.getAsArray());
             } else {
-                allAliases = ArrayUtils.addAll(allAliases, reset_aliases);
+                allAliases = ArrayUtils.addAll(allAliases, Commands.PWEATHER_RESET_ALIASES.getAsArray());
             }
             return toSuggestion(info.currentArg(), allAliases);
         }));

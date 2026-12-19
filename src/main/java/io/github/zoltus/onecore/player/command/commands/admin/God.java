@@ -13,6 +13,7 @@ import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -25,6 +26,16 @@ import static io.github.zoltus.onecore.data.configuration.yamls.Lang.*;
 import static io.github.zoltus.onecore.data.configuration.PlaceHolder.*;
 
 public class God implements ICommand, Listener {
+
+    private BukkitTask actionBarTask;
+
+    @Override
+    public void unregister() {
+        if (actionBarTask != null) {
+            actionBarTask.cancel();
+        }
+        ICommand.super.unregister();
+    }
     @Override
     public void init() {
         //god <pelaaja>
@@ -44,7 +55,7 @@ public class God implements ICommand, Listener {
 
         //Refresh vanished players action bar every 2.5s same for godmode?
         //todo test pefomance? probs light anyways
-        Bukkit.getScheduler().runTaskTimerAsynchronously(plugin,
+        actionBarTask = Bukkit.getScheduler().runTaskTimerAsynchronously(plugin,
                 () -> Bukkit.getOnlinePlayers().forEach(player -> {
                     User target = User.of(player);
                     if (target.isGod()) {

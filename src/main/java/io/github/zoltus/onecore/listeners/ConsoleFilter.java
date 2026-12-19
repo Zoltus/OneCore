@@ -26,7 +26,7 @@ public class ConsoleFilter implements Filter {
      * Inits custom consoleFilter
      */
     public static ConsoleFilter init() {
-        if (consoleFilter == null && Config.USER_CONSOLE_FILTER.getBoolean()) {
+        if (consoleFilter == null) {
             consoleFilter = new ConsoleFilter();
         }
         return consoleFilter;
@@ -45,6 +45,9 @@ public class ConsoleFilter implements Filter {
      * @return result
      */
     private Result checkMessage(String message) {
+        if (!Config.USER_CONSOLE_FILTER.getBoolean()) {
+            return Result.NEUTRAL;
+        }
         return hideListContains(ChatColor.stripColor(message)) ? Result.DENY : Result.ACCEPT;
     }
 

@@ -85,6 +85,7 @@ public enum Lang implements IConfig {
     PLAYTIME_TIME_FORMAT("playtime.time-format"),
     PLAYTIME_YOUR_PLAYTIME("playtime.your-playtime"),
     QUIT("other.quit"),
+    RELOAD_FAILED("reload.failed"),
     RELOAD_RELOADED("reload.reloaded"),
     REPAIR_NOTHING_TO_FIX("repair.nothing-to-fix"),
     REPAIR_SELF_REPAIRED("repair.self-repaired"),

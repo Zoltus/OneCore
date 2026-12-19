@@ -59,6 +59,7 @@ A comprehensive essential commands plugin for Minecraft servers, providing core 
 - Console filter
 - Everything customizable including lang, command nodes/permissions/aliases
 - Every command can be disabled in commands.yml
+- Reload all files without a restart with /onecore reload
 
 ## Commands
 
@@ -819,6 +820,7 @@ Data:
     time-format: HH:mm:ss
     your-playtime: '{p} Sinun peliaikasi on <time>.'
   reload:
+    failed: '{p} Reload failed, check the console!'
     reloaded: '{p} Files reloaded!'
   repair:
     # <slot>

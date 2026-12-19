@@ -33,22 +33,26 @@ public final class OneEconomy extends AbstractEconomy {
     private static final Map<UUID, Double> balanceTop = Collections.synchronizedMap(new LinkedHashMap<>());
 
     private final Logger logger;
+    private FileHandler logHandler;
     private final OneCore plugin;
     private final String name = "OneEconomy";
 
+    // Baltop is refreshed by the database after every save, see Database#initAutoSave
     public OneEconomy(OneCore plugin) {
         this.plugin = plugin;
         this.logger = createLogger();
-        sortScheduler();
     }
 
     public boolean isEnabled() {
         return (plugin.getVault() != null);
     }
 
-    private void sortScheduler() {
-        Bukkit.getScheduler().runTaskTimerAsynchronously(plugin,
-                () -> plugin.getDatabase().updateBalTop(), 0, 20L * 60 * Config.DB_SAVE_INTERVAL.getInt());
+    public void close() {
+        if (logHandler != null) {
+            logger.removeHandler(logHandler);
+            logHandler.close();
+            logHandler = null;
+        }
     }
 
     //Economy
@@ -76,6 +80,7 @@ public final class OneEconomy extends AbstractEconomy {
             FileHandler handler = new FileHandler(logFile.getAbsolutePath(), true);
             handler.setFormatter(formatter);
             logger.addHandler(handler);
+            this.logHandler = handler;
             return logger;
         } catch (SecurityException | IOException e) {
             throw new RuntimeException(e);

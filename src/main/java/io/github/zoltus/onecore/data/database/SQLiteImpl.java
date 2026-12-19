@@ -8,6 +8,7 @@ import io.github.zoltus.onecore.utils.PreLocation;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.scheduler.BukkitTask;
 import org.sqlite.SQLiteConfig;
 
 import java.sql.*;
@@ -19,7 +20,7 @@ public class SQLiteImpl implements Database {
     @Getter
     private Connection connection;
     private final OneCore plugin;
-    private final int saveInterval = Config.DB_SAVE_INTERVAL.getInt(); //todo reload cmd dont change this?
+    private BukkitTask autoSaveTask;
     private final SQLiteConfig config = new SQLiteConfig();
 
     private SQLiteImpl(OneCore plugin) {
@@ -115,10 +116,18 @@ public class SQLiteImpl implements Database {
         }
     }
 
+    /**
+     * Starts the autosave, or restarts it with the current save-interval-minutes on reload.
+     * Baltop is also refreshed after every save.
+     */
     @Override
     public void initAutoSave() {
-        Bukkit.getScheduler().runTaskTimerAsynchronously(plugin,
-                () -> saveData(true), (saveInterval * 20L) * 60, (saveInterval * 20L) * 60);
+        if (autoSaveTask != null) {
+            autoSaveTask.cancel();
+        }
+        long interval = Config.DB_SAVE_INTERVAL.getInt() * 20L * 60;
+        autoSaveTask = Bukkit.getScheduler().runTaskTimerAsynchronously(plugin,
+                () -> saveData(true), interval, interval);
     }
 
     @Override
@@ -204,6 +213,30 @@ public class SQLiteImpl implements Database {
         } catch (SQLException e) {
             throw new DatabaseException("§4Error caching users: \n §c" + e.getMessage());
         }
+    }
+
+    /**
+     * Loads balances to OneEconomy, used when OneEconomy is enabled with /onecore reload.
+     * Same as loadData, players without a balance get 0.
+     */
+    @Override
+    public synchronized void loadBalances() {
+        String sql = """
+                SELECT players.uuid, balances.balance
+                    FROM players LEFT JOIN balances ON players.uuid = balances.uuid;""";
+        // Shared connection, closed in closeConnection()
+        //noinspection resource
+        Connection con = connection();
+        try (PreparedStatement stm = con.prepareStatement(sql)
+             ; ResultSet rs = stm.executeQuery()) {
+            while (rs.next()) {
+                UUID uuid = UUID.fromString(rs.getString("uuid"));
+                OneEconomy.getBalances().put(uuid, Math.max(0, rs.getDouble("balance")));
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("§4Error loading balances: \n §c" + e.getMessage());
+        }
+        updateBalTop();
     }
 
     @Override

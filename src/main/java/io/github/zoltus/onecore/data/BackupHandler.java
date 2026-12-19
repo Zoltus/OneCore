@@ -10,6 +10,7 @@ import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.filefilter.DirectoryFileFilter;
 import org.apache.commons.io.filefilter.RegexFileFilter;
 import org.bukkit.Bukkit;
+import org.bukkit.scheduler.BukkitTask;
 
 import java.io.*;
 import java.nio.file.Files;
@@ -22,32 +23,45 @@ import java.util.Map;
 public class BackupHandler {
 
     private final OneCore plugin;
+    private final File dataFolder;
+    private final File outputDirectory;
+    private final File levelFolder;
     private int upTimeHours = 0;
     private final List<Integer> hours = List.of(4, 12, 24);
-    // Backup name -> file or folder
-    private final Map<String, File> backupFiles = new LinkedHashMap<>();
+    // Backup name -> file or folder, replaced as a whole on reload since the backup task reads it async
+    private volatile Map<String, File> backupFiles = Map.of();
+    private BukkitTask backupTask;
 
     public BackupHandler(OneCore plugin) {
         this.plugin = plugin;
         //output directory
-        File dataFolder = plugin.getDataFolder();
-        File outputDirectory = new File(dataFolder, "backups");
-        File levelFolder = Bukkit.getServer().getLevelDirectory().toFile();
+        this.dataFolder = plugin.getDataFolder();
+        this.outputDirectory = new File(dataFolder, "backups");
+        this.levelFolder = Bukkit.getServer().getLevelDirectory().toFile();
         //noinspection ResultOfMethodCallIgnored
         outputDirectory.mkdirs();
+        reload();
+    }
 
-        //Backups based time from startup
+    /**
+     * Reads which backups are enabled from config.yml.
+     * The task keeps running after it has been started, so the 4h, 12h and 24h backups stay on schedule.
+     */
+    public void reload() {
+        Map<String, File> files = new LinkedHashMap<>();
         if (Config.BACKUPS_STATS_ENABLED.getBoolean()) {
-            backupFiles.put("stats", getPlayerFolder(levelFolder, "players/stats", "stats"));
+            files.put("stats", getPlayerFolder(levelFolder, "players/stats", "stats"));
         }
         if (Config.BACKUPS_DATABASE_ENABLED.getBoolean()) {
-            backupFiles.put("database", new File(dataFolder, "database.db"));
+            files.put("database", new File(dataFolder, "database.db"));
         }
         if (Config.BACKUPS_PLAYERDATA_ENABLED.getBoolean()) {
-            backupFiles.put("playerdata", getPlayerFolder(levelFolder, "players/data", "playerdata"));
+            files.put("playerdata", getPlayerFolder(levelFolder, "players/data", "playerdata"));
         }
-        if (!backupFiles.isEmpty()) {//Starts backup task if there is any backup files.
-            startBackupTaskAsync(outputDirectory);
+        this.backupFiles = files;
+        //Starts backup task if there is any backup files.
+        if (backupTask == null && !files.isEmpty()) {
+            backupTask = startBackupTaskAsync();
         }
     }
 
@@ -61,8 +75,8 @@ public class BackupHandler {
      * Keeps one backup per interval, each is overwritten when its interval comes again.
      * For example stats-4h is replaced every 4 hours, stats-24h once a day.
      */
-    private void startBackupTaskAsync(File outputDirectory) {
-        Bukkit.getScheduler().runTaskTimerAsynchronously(plugin, () -> {
+    private BukkitTask startBackupTaskAsync() {
+        return Bukkit.getScheduler().runTaskTimerAsynchronously(plugin, () -> {
             List<String> suffixes = new ArrayList<>();
             if (upTimeHours == 0) {
                 suffixes.add("startup");
