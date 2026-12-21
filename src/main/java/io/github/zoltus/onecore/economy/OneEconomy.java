@@ -29,10 +29,10 @@ public final class OneEconomy extends AbstractEconomy {
     @Getter
     @Setter
     private static ConcurrentHashMap<UUID, Double> balances = new ConcurrentHashMap<>();
-    //load baltop from db
 
+    // Richest first, replaced as a whole on update since it's read from other threads
     @Getter
-    private static final Map<UUID, Double> balanceTop = Collections.synchronizedMap(new LinkedHashMap<>());
+    private static volatile Map<UUID, Double> balanceTop = Map.of();
 
     private final Logger logger;
     private FileHandler logHandler;
@@ -43,6 +43,15 @@ public final class OneEconomy extends AbstractEconomy {
     public OneEconomy(OneCore plugin) {
         this.plugin = plugin;
         this.logger = createLogger();
+    }
+
+    public static void updateBalanceTop() {
+        Map<UUID, Double> top = new LinkedHashMap<>();
+        balances.entrySet().stream()
+                .filter(entry -> User.of(entry.getKey()) != null) // Other plugins can have accounts without a player
+                .sorted(Map.Entry.<UUID, Double>comparingByValue().reversed())
+                .forEach(entry -> top.put(entry.getKey(), entry.getValue()));
+        balanceTop = top;
     }
 
     public boolean isEnabled() {

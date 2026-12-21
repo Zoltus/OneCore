@@ -263,9 +263,9 @@ public class SQLiteImpl implements Database {
     }
 
     @Override
-    public synchronized void updateBalTop() {
-        if (plugin.getVault() == null) {
-            return;
+    public void updateBalTop() {
+        if (plugin.getVault() instanceof OneEconomy) {
+            OneEconomy.updateBalanceTop();
         }
     }
 
