@@ -77,8 +77,8 @@ public class ChatListener implements Listener {
         //Formats chat
         if (Config.CHAT_FORMATTER_ENABLED.getBoolean()) {
             String format = Config.CHAT_FORMAT.get();
-            format = format.replace("{0}", "%s");
-            format = format.replace("{1}", "%s");
+            format = format.replace("{0}", "%1$s");
+            format = format.replace("{1}", "%2$s");
             if (Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
                 format = PlaceholderAPI.setBracketPlaceholders(player, format);
             }
