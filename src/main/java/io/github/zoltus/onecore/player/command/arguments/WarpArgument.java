@@ -14,9 +14,6 @@ import static io.github.zoltus.onecore.data.configuration.yamls.Lang.WARP_NOT_FO
 
 public class WarpArgument extends CustomArgument<Warp.WarpObj, String> implements IArgument {
 
-    //todo cleanup
-
-
     public WarpArgument() {
         this("");
     }

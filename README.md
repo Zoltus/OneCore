@@ -73,7 +73,7 @@ A comprehensive essential commands plugin for Minecraft servers, providing core 
 | /clearchat                       | -                                                      | onecore.clearchat                                                                             | -               |
 | /setspawn                        | \<location>                                            | onecore.setspawn                                                                              | -               |
 | /setfirstjoinspawn               | \<location>                                            | onecore.set-first-join-spawn                                                                  | -               |
-| /setwarp                         | \<name>                                                | onecore.setwarp                                                                               | -               |
+| /setwarp                         | \<name> \<location>                                    | onecore.setwarp                                                                               | -               |
 | /delwarp                         | \<name>                                                | onecore.delwarp                                                                               | -               |
 | /feed                            | \<player>                                              | onecore.feed<br>onecore.feed.other                                                            | true            |
 | /fly                             | \<player> \<true/false>                                | onecore.fly<br>onecore.fly.other                                                              | true            |

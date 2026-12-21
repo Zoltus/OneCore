@@ -54,7 +54,6 @@ public class God implements ICommand, Listener {
                 }).then(arg0).override();
 
         //Refresh vanished players action bar every 2.5s same for godmode?
-        //todo test pefomance? probs light anyways
         actionBarTask = Bukkit.getScheduler().runTaskTimerAsynchronously(plugin,
                 () -> Bukkit.getOnlinePlayers().forEach(player -> {
                     User target = User.of(player);
