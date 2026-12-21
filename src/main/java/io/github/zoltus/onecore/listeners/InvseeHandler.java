@@ -138,14 +138,8 @@ public class InvseeHandler implements Listener {
             return;
         }
         UUID owner = invMap.inverse().get(inv);
-        if (Bukkit.getPlayer(owner) == null && edited.contains(inv)) {
-            try {
-                setOfflineInventory(owner, inv, invMap == enderInv);
-            } catch (RuntimeException ex) {
-                // Stays tracked, so the edits are still applied when the player joins
-                Bukkit.getLogger().log(Level.SEVERE, "Could not save inventory of offline player " + owner, ex);
-                return;
-            }
+        if (!saveIfOffline(owner, inv, invMap == enderInv)) {
+            return; // Stays tracked, so the edits are still applied when the player joins
         }
         // Closing player is still listed as a viewer during the event
         if (inv.getViewers().stream().allMatch(viewer -> viewer.equals(e.getPlayer()))) {
@@ -155,12 +149,33 @@ public class InvseeHandler implements Listener {
     }
 
     /**
-     * Closes all invsee views so offline inventories are saved before the plugin disables.
+     * Saves offline inventories and closes all invsee views before the plugin disables.
      * Otherwise items taken from them would stay in the offline player's file too.
+     * Saved here because a disabling plugin doesn't get InventoryCloseEvent anymore.
      */
     public static void closeAll() {
-        List.of(regInv, enderInv).forEach(invMap -> new ArrayList<>(invMap.values())
-                .forEach(inv -> new ArrayList<>(inv.getViewers()).forEach(HumanEntity::closeInventory)));
+        List.of(regInv, enderInv).forEach(invMap -> new HashMap<>(invMap).forEach((owner, inv) -> {
+            saveIfOffline(owner, inv, invMap == enderInv);
+            new ArrayList<>(inv.getViewers()).forEach(HumanEntity::closeInventory);
+        }));
+    }
+
+    /**
+     * Saves the inventory to the player file if it was edited and its owner is offline.
+     *
+     * @return false if saving failed
+     */
+    private static boolean saveIfOffline(UUID owner, Inventory inv, boolean isEnderChest) {
+        if (Bukkit.getPlayer(owner) != null || !edited.contains(inv)) {
+            return true;
+        }
+        try {
+            setOfflineInventory(owner, inv, isEnderChest);
+            return true;
+        } catch (RuntimeException ex) {
+            Bukkit.getLogger().log(Level.SEVERE, "Could not save inventory of offline player " + owner, ex);
+            return false;
+        }
     }
 
     // Offline enderchest is a custom inventory, so the type cant be used to find the right map
@@ -179,7 +194,7 @@ public class InvseeHandler implements Listener {
      * @param inv          to set to offline player
      * @param isEnderChest true if inv is enderchest
      */
-    private void setOfflineInventory(UUID owner, Inventory inv, boolean isEnderChest) {
+    private static void setOfflineInventory(UUID owner, Inventory inv, boolean isEnderChest) {
         NBTPlayer nbtPlayer = new NBTPlayer(owner);
         Map<Integer, ItemStack> updatedItems = new HashMap<>();
         ItemStack[] contents = inv.getStorageContents(); // Armor & offhand are saved separately, so those are left untouched
