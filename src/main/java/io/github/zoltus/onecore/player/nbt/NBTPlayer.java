@@ -36,6 +36,11 @@ public class NBTPlayer {
             this.abilities = nbt.getCompound("abilities");
             //Loads stats from json file
             File statsFile = new File(getPlayerFolder("players/stats", "stats"), uuid + ".json");
+            // Player can have a data file without a stats file
+            if (!statsFile.exists()) {
+                this.stats = null;
+                return;
+            }
             try (JsonReader reader = new JsonReader(new FileReader(statsFile))) {
                 this.stats = new Gson().fromJson(reader, NBTStats.class);
             } catch (IOException e) {

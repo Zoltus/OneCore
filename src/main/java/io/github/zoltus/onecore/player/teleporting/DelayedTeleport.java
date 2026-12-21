@@ -7,47 +7,35 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.util.function.Supplier;
+
 import static io.github.zoltus.onecore.data.configuration.PlaceHolder.*;
 import static io.github.zoltus.onecore.data.configuration.yamls.Config.TELEPORT_DELAY;
 import static io.github.zoltus.onecore.data.configuration.yamls.Lang.TP_STARTED;
-import static io.github.zoltus.onecore.data.configuration.yamls.Lang.TP_TARGET_QUIT;
 
 public class DelayedTeleport {
 
     private static final OneCore plugin = OneCore.getPlugin();
 
-    private Location loc;
     private final User user;
-    //Target to teleport to, if null it will teleport to loc
-    private User target;
+    //Read when the teleport happens, null cancels it
+    private final Supplier<Location> destination;
     private final BukkitTask teleTask;
 
-    public DelayedTeleport(User user, Location loc) {
-        this.loc = loc;
+    public DelayedTeleport(User user, Supplier<Location> destination) {
         this.user = user;
+        this.destination = destination;
         this.teleTask = start();
     }
 
-    public DelayedTeleport(User user, User target) {
-        this.target = target;
-        this.user = user;
-        this.teleTask = start();
-    }
-
-    //Todo offline support, mayby on quitevent finish teleport, and cancel task?
     private BukkitTask start() {
         int delay = TELEPORT_DELAY.getInt();
         TP_STARTED.rb(SECONDS_PH, delay).send(user);
         return Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            //If target is set and isnt online
-            if (target != null && !target.isOnline()) {
-                TP_TARGET_QUIT.rb(PLAYER_PH, target.getName()).send(user); // todo test
-            } else {
-                Location destination = target == null ? loc : target.getPlayer().getLocation();
-                //Checks if teleporter is still online.
-                if (user.isOnline()) {
-                    LocationUtils.teleportWMountSafeAsync(user.getPlayer(), destination);
-                }
+            Location loc = destination.get();
+            //Checks if teleporter is still online.
+            if (loc != null && user.isOnline()) {
+                LocationUtils.teleportWMountSafeAsync(user.getPlayer(), loc);
             }
             user.setTeleport(null);
         }, 20L * delay);
