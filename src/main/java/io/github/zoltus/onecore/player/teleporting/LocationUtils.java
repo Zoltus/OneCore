@@ -2,7 +2,6 @@ package io.github.zoltus.onecore.player.teleporting;
 
 import io.github.zoltus.onecore.data.configuration.yamls.Config;
 import io.papermc.lib.PaperLib;
-import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -11,68 +10,97 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 import static io.github.zoltus.onecore.data.configuration.yamls.Lang.TP_NO_SAFE_LOCATIONS;
 
 public class LocationUtils {
+
+    private static final int SEARCH_RADIUS = 4;
 
     private static boolean isDamageBlock(Block b) {
         return switch (b.getType()) {
             case LAVA, LAVA_CAULDRON, END_PORTAL,
                  NETHER_PORTAL, FIRE, CAMPFIRE,
                  SOUL_FIRE, SOUL_CAMPFIRE, MAGMA_BLOCK, VOID_AIR,
-                 CACTUS, SWEET_BERRY_BUSH -> true;
+                 CACTUS, SWEET_BERRY_BUSH, POWDER_SNOW, WITHER_ROSE -> true;
             default -> false;
         };
     }
 
-    //todo async/rename?
+    /**
+     * Teleports the player to the closest safe location, taking their vehicle and leashed mobs along
+     * if they have the permissions. Chunks are loaded async before the safe location is searched.
+     */
     public static void teleportWMountSafeAsync(Player p, Location loc) {
-        Location safeLoc = getSafeLocation(p, loc);
-        if (safeLoc == null) {
+        World world = loc.getWorld();
+        if (world == null) {
             TP_NO_SAFE_LOCATIONS.send(p);
-        } else {
-            if (loc.getWorld() != null) {
-                //Removes falldamage. Incase paper doesnt.
-                p.setFallDistance(0);
-                Entity vehicle = p.getVehicle();
+            return;
+        }
+        loadSearchArea(world, loc).thenRun(() -> {
+            if (!p.isOnline()) {
+                return;
+            }
+            Location safeLoc = getSafeLocation(p, loc);
+            if (safeLoc == null) {
+                TP_NO_SAFE_LOCATIONS.send(p);
+                return;
+            }
+            //Removes falldamage. Incase paper doesnt.
+            p.setFallDistance(0);
 
-                //Scans leashed entitys for the player
-                final List<LivingEntity> leashedEntitys;
-                if (p.hasPermission(Config.TELEPORT_WITH_LEASH.asPermission())) {
-                    leashedEntitys = getLeashedEntities(p);
-                } else {
-                    leashedEntitys = null;
+            final List<LivingEntity> leashedEntities = p.hasPermission(Config.TELEPORT_WITH_LEASH.asPermission())
+                    ? getLeashedEntities(p)
+                    : List.of();
+
+            // Paper keeps passengers when teleporting an entity (also across worlds),
+            // so the vehicle is teleported with the player still riding it.
+            Entity vehicle = p.getVehicle();
+            boolean withVehicle = vehicle != null
+                    && vehicle.getVehicle() == null
+                    && vehicle.getPassengers().size() == 1 // Don't take other players along
+                    && p.hasPermission(Config.TELEPORT_WITH_VEHICLE.asPermission());
+            Entity toTeleport = withVehicle ? vehicle : p;
+
+            PaperLib.teleportAsync(toTeleport, safeLoc).thenCompose(success -> {
+                // Spigot (and old Paper) can't teleport entities with passengers
+                if (!success && withVehicle) {
+                    return PaperLib.teleportAsync(p, safeLoc);
                 }
-
-                PaperLib.teleportAsync(p, safeLoc).thenRun(() -> {
-                    //Teleport with vehicle
-                    if (vehicle != null && p.hasPermission(Config.TELEPORT_WITH_VEHICLE.asPermission())) {
-                        //todo cleanup this world mess?
-                        //Tape fix to be able to teleport with horse while riding it.
-                        //So it only works if there is more than 1 world.
-                        for (World world : Bukkit.getWorlds()) {
-                            if (!world.equals(p.getWorld())) {
-                                vehicle.teleport(new Location(world, 0, 0, 0));
-                            }
-                        }
-                        vehicle.teleport(loc);
-                        vehicle.setFallDistance(-Float.MAX_VALUE);
-                        vehicle.addPassenger(p);
+                return CompletableFuture.completedFuture(success);
+            }).thenAccept(success -> {
+                if (!success) {
+                    return;
+                }
+                toTeleport.setFallDistance(0);
+                p.setFallDistance(0);
+                for (LivingEntity leashed : leashedEntities) {
+                    if (leashed.isValid() && leashed.teleport(safeLoc)) {
+                        leashed.setLeashHolder(p);
                     }
+                }
+            });
+        });
+    }
 
-                    //Teleport with leash
-                    if (leashedEntitys != null && !leashedEntitys.isEmpty()
-                            && p.hasPermission(Config.TELEPORT_WITH_LEASH.asPermission())) {
-                        for (LivingEntity leashed : leashedEntitys) {
-                            leashed.teleport(loc);
-                            leashed.setLeashHolder(p);
-                        }
-                    }
-                });
+    /**
+     * Loads every chunk the safe location search can touch, so it won't load them sync.
+     */
+    private static CompletableFuture<Void> loadSearchArea(World world, Location loc) {
+        int minChunkX = (loc.getBlockX() - SEARCH_RADIUS) >> 4;
+        int maxChunkX = (loc.getBlockX() + SEARCH_RADIUS) >> 4;
+        int minChunkZ = (loc.getBlockZ() - SEARCH_RADIUS) >> 4;
+        int maxChunkZ = (loc.getBlockZ() + SEARCH_RADIUS) >> 4;
+        List<CompletableFuture<?>> chunks = new ArrayList<>();
+        for (int x = minChunkX; x <= maxChunkX; x++) {
+            for (int z = minChunkZ; z <= maxChunkZ; z++) {
+                chunks.add(PaperLib.getChunkAtAsync(world, x, z));
             }
         }
+        return CompletableFuture.allOf(chunks.toArray(CompletableFuture[]::new));
     }
 
     private static List<LivingEntity> getLeashedEntities(Player p) {
@@ -115,32 +143,25 @@ public class LocationUtils {
         if (checkLoc(p, start)) {
             return start;
         }
-        int radius = 4;
         int startX = start.getBlockX();
         int startY = start.getBlockY();
         int startZ = start.getBlockZ();
-        int closestDistance = Integer.MAX_VALUE;
+        double closestDistance = Double.MAX_VALUE;
         Location closest = null;
-        for (int x = startX - radius; x < startX + radius; x++) {
-            for (int y = startY - radius + 1; y < startY + radius - 1; y++) {
-                for (int z = startZ - radius; z < startZ + radius; z++) {
-                    Location loc = new Location(start.getWorld(), x, y, z, start.getYaw(), start.getPitch());
-                    int distance = (int) start.distance(loc);
+        for (int x = startX - SEARCH_RADIUS; x <= startX + SEARCH_RADIUS; x++) {
+            for (int y = startY - SEARCH_RADIUS; y <= startY + SEARCH_RADIUS; y++) {
+                for (int z = startZ - SEARCH_RADIUS; z <= startZ + SEARCH_RADIUS; z++) {
+                    // Center of the block
+                    Location loc = new Location(start.getWorld(), x + 0.5, y, z + 0.5, start.getYaw(), start.getPitch());
+                    double distance = start.distanceSquared(loc);
                     //Sets the location if its safe and changes it if new location is closer
-                    if (checkLoc(p, loc) && distance < closestDistance) {
+                    if (distance < closestDistance && checkLoc(p, loc)) {
                         closestDistance = distance;
                         closest = loc;
                     }
                 }
             }
         }
-        //center Location
-        if (closest != null) {
-            closest.setX(closest.getX() + 0.5);
-            closest.setZ(closest.getZ() + 0.5);
-            return closest;
-        } else {
-            return null;
-        }
+        return closest;
     }
 }
