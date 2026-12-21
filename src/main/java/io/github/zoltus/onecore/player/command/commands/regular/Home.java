@@ -13,7 +13,6 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import static io.github.zoltus.onecore.data.configuration.PlaceHolder.*;
-import static io.github.zoltus.onecore.data.configuration.yamls.Commands.HOME_DEFAULT_NAME;
 
 public class Home implements ICommand {
 
@@ -48,8 +47,8 @@ public class Home implements ICommand {
         if (target == null) {
             Lang.PLAYER_NEVER_VISITED_SERVER.send(sender);
         } else {
-            home = home == null ? HOME_DEFAULT_NAME.get() : home.toLowerCase();
-            PreLocation loc = target.getorDefaultHOme(home);
+            //Only /home without a name can use other homes
+            PreLocation loc = home == null ? target.getDefaultHome() : target.getHome(home);
             User user = User.of((Player) sender); //Cant be other than player since u cant tele others to their homes
             if (loc != null) {
                 user.teleport(loc.toLocation());

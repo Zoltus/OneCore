@@ -93,7 +93,7 @@ public final class OneCore extends JavaPlugin {
         this.database.loadData();
         //todo mayby remove, creates user for new users, supports if loaded mid server
         JoinListener.loadOnlinePlayers();
-        this.backupHandler = new BackupHandler(this); // Initializes backup handler //todo reenable
+        this.backupHandler = new BackupHandler(this); // Initializes backup handler
         if (worldGuardFlags != null) {
             this.worldGuardFlags.onEnable();
         }

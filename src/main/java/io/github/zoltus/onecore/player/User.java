@@ -170,14 +170,25 @@ public class User {
      */
 
     /**
-     * Gets player home, if home is not found, returns default home
+     * Gets player home
      *
      * @param home name
-     * @return location of the home
+     * @return location of the home, or null if home is not found
      */
-    public PreLocation getorDefaultHOme(String home) {
-        String defaultHome = HOME_DEFAULT_NAME.get();
-        return homes.get(home.toLowerCase()) != null ? homes.get(home.toLowerCase()) : homes.get(defaultHome);
+    @Nullable
+    public PreLocation getHome(String home) {
+        return homes.get(home.toLowerCase());
+    }
+
+    /**
+     * Gets players default home, or any other home if the default one is not set
+     *
+     * @return location of the home, or null if player has no homes
+     */
+    @Nullable
+    public PreLocation getDefaultHome() {
+        PreLocation defaultHome = getHome(HOME_DEFAULT_NAME.get());
+        return defaultHome != null ? defaultHome : homes.values().stream().findFirst().orElse(null);
     }
 
     /**
