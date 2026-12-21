@@ -1,16 +1,16 @@
 package io.github.zoltus.onecore.player.command.commands.admin;
 
 import dev.jorel.commandapi.arguments.Argument;
+import io.github.zoltus.onecore.data.configuration.LangBuilder;
 import io.github.zoltus.onecore.data.configuration.yamls.Commands;
 import io.github.zoltus.onecore.player.User;
 import io.github.zoltus.onecore.player.command.Command;
 import io.github.zoltus.onecore.player.command.ICommand;
 import io.github.zoltus.onecore.player.command.arguments.OfflinePlayerArgument;
-import net.md_5.bungee.api.ChatMessageType;
-import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
@@ -58,8 +58,7 @@ public class God implements ICommand, Listener {
                 () -> Bukkit.getOnlinePlayers().forEach(player -> {
                     User target = User.of(player);
                     if (target.isGod()) {
-                        String actionbar = GOD_ACTION_BAR.get();
-                        player.spigot().sendMessage(ChatMessageType.ACTION_BAR, new TextComponent(actionbar));
+                        player.sendActionBar(new LangBuilder(GOD_ACTION_BAR).buildComponent());
                     }
                 }), 0, 50);
     }
@@ -79,16 +78,22 @@ public class God implements ICommand, Listener {
         }
     }
 
+    // Citizens NPCs are players too, but they don't have a user
+    private static boolean isGod(Entity entity) {
+        User user = entity instanceof Player ? User.of(entity.getUniqueId()) : null;
+        return user != null && user.isGod();
+    }
+
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onEntityDamage(EntityDamageEvent e) {
-        if (e.getEntity() instanceof Player p && User.of(p).isGod()) {
+        if (isGod(e.getEntity())) {
             e.setCancelled(true);
         }
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onFoodLevelChange(final FoodLevelChangeEvent e) {
-        if (e.getEntity() instanceof Player p && User.of(p).isGod()) {
+        if (isGod(e.getEntity())) {
             e.setCancelled(true);
         }
     }
@@ -96,7 +101,7 @@ public class God implements ICommand, Listener {
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onPotionSplashEvent(final PotionSplashEvent e) {
         for (final LivingEntity entity : e.getAffectedEntities()) {
-            if (entity instanceof Player p && User.of(p).isGod()) {
+            if (isGod(entity)) {
                 e.setIntensity(entity, 0d);
             }
         }
@@ -104,7 +109,7 @@ public class God implements ICommand, Listener {
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onEntityCombust(final EntityCombustEvent e) {
-        if (e.getEntity() instanceof Player p && User.of(p).isGod()) {
+        if (isGod(e.getEntity())) {
             e.setCancelled(true);
         }
     }
