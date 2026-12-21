@@ -133,7 +133,7 @@ public class SignEdit implements ICommand {
     private String[] readLines(Player p) {
         PersistentDataContainer cont = p.getPersistentDataContainer();
         String combined = cont.get(store, PersistentDataType.STRING);
-        return combined == null ? new String[]{"", "", "", ""} : combined.split("\n");
+        return combined == null ? new String[]{"", "", "", ""} : combined.split("\n", -1); // -1 keeps empty lines
     }
 
     private void writeLines(Player p, String[] signLines) {
