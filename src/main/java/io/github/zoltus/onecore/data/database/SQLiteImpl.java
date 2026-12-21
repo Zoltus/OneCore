@@ -80,7 +80,8 @@ public class SQLiteImpl implements Database {
                         isvanished BOOLEAN NOT NULL DEFAULT 0,
                         isgod      BOOLEAN NOT NULL DEFAULT 0,
                         ptime      INTEGER,
-                        pweather   VARCHAR(16)
+                        pweather   VARCHAR(16),
+                        name       VARCHAR(16)
                     );
                     """;
             String balances = """
@@ -121,6 +122,7 @@ public class SQLiteImpl implements Database {
             // Columns added later, CREATE TABLE IF NOT EXISTS doesn't add them to old databases
             addColumnIfMissing(stmt, "players", "ptime", "INTEGER");
             addColumnIfMissing(stmt, "players", "pweather", "VARCHAR(16)");
+            addColumnIfMissing(stmt, "players", "name", "VARCHAR(16)");
         } catch (SQLException e) {
             throw new DatabaseException("§4Database table creation failed!\n §c" + e.getMessage());
         }
@@ -166,7 +168,7 @@ public class SQLiteImpl implements Database {
      * updates from different threads cant run at the same time.
      */
     public synchronized void saveData() {
-        final String sqlPlayers = "INSERT OR REPLACE INTO players(uuid, tpenabled, isvanished, isgod, ptime, pweather) VALUES (?, ?, ?, ?, ?, ?)";
+        final String sqlPlayers = "INSERT OR REPLACE INTO players(uuid, tpenabled, isvanished, isgod, ptime, pweather, name) VALUES (?, ?, ?, ?, ?, ?, ?)";
         final String sqlClearHomes = "DELETE FROM homes WHERE uuid = ?;";
         final String sqlHomes = "INSERT OR REPLACE INTO homes(uuid, name, world, x, y, z, yaw, pitch) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         final String sqlBalances = "INSERT OR REPLACE INTO balances(uuid, balance) VALUES (?, ?)";
@@ -213,7 +215,7 @@ public class SQLiteImpl implements Database {
         long l = System.currentTimeMillis();
         plugin.getLogger().info("Caching users");
         String sql = """
-                SELECT players.uuid, tpenabled, isvanished, isgod, ptime, pweather, balances.balance
+                SELECT players.uuid, tpenabled, isvanished, isgod, ptime, pweather, name, balances.balance
                     FROM players LEFT JOIN balances ON players.uuid = balances.uuid;""";
         //Homes needs to be separate, otherwise it would return duplicate data
         String sqlHomes = "SELECT * from homes;";
@@ -295,6 +297,7 @@ public class SQLiteImpl implements Database {
         playerStmt.setBoolean(4, user.isGod());
         playerStmt.setObject(5, user.getPlayerTime());
         playerStmt.setString(6, user.getPlayerWeather() == null ? null : user.getPlayerWeather().name());
+        playerStmt.setString(7, user.getName());
         playerStmt.addBatch();
     }
 
@@ -364,6 +367,9 @@ public class SQLiteImpl implements Database {
             newUser.setPlayerTime(rsPlayer.wasNull() ? null : playerTime);
             String playerWeather = rsPlayer.getString("pweather");
             newUser.setPlayerWeather(playerWeather == null ? null : WeatherType.valueOf(playerWeather));
+            String name = rsPlayer.getString("name");
+            // Databases from older versions don't have names, those are read from the player files once
+            newUser.setName(name == null ? offP.getName() : name);
         }
     }
 }

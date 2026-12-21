@@ -9,8 +9,6 @@ import io.github.zoltus.onecore.player.command.ICommand;
 import io.github.zoltus.onecore.player.command.arguments.HomeArg0;
 import io.github.zoltus.onecore.player.command.arguments.HomeArg1;
 import io.github.zoltus.onecore.utils.PreLocation;
-import org.bukkit.Bukkit;
-import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -26,7 +24,7 @@ public class Home implements ICommand {
                 .executesPlayer((p, args) -> {
                     //todo? String home = (String) args.getOptional(0).orElse(Commands.HOME_DEFAULT_NAME.getString());
                     String home = args.getOrDefault(0, (String) Commands.HOME_DEFAULT_NAME.get()).toString();
-                    teleportHome(p, p, home);
+                    teleportHome(p, User.of(p), home);
                 });
         //home <player> <home>
         Argument<?> homeArg1 = new HomeArg1() //
@@ -34,20 +32,19 @@ public class Home implements ICommand {
                 .executesPlayer((sender, args) -> {
                     User target = User.find((String) args.get(0));
                     String home = args.getOrDefault(1, (String) Commands.HOME_DEFAULT_NAME.get()).toString();
-                    teleportHome(sender, offP, home);
+                    teleportHome(sender, target, home);
                 });
         //home
         new Command(Commands.HOME_LABEL)
                 .withPermission(Commands.HOME_PERMISSION)
                 .withAliases(Commands.HOME_ALIASES)
                 .executesPlayer((p, args) -> {
-                    teleportHome(p, p, null);
+                    teleportHome(p, User.of(p), null);
                 }).then(homeArg0.then(homeArg1))
                 .override();
     }
 
-    private void teleportHome(CommandSender sender, OfflinePlayer offP, String home) {
-        User target = User.of(offP);
+    private void teleportHome(CommandSender sender, User target, String home) {
         if (target == null) {
             Lang.PLAYER_NEVER_VISITED_SERVER.send(sender);
         } else {
@@ -56,7 +53,7 @@ public class Home implements ICommand {
             User user = User.of((Player) sender); //Cant be other than player since u cant tele others to their homes
             if (loc != null) {
                 user.teleport(loc.toLocation());
-                boolean isSelf = sender.getName().equals(offP.getName());
+                boolean isSelf = sender.getName().equals(target.getName());
                 if (!isSelf) {
                     Lang.HOME_TELEPORT_OTHERS.rb(PLAYER_PH, target.getName())
                             .rb(HOME_PH, home)

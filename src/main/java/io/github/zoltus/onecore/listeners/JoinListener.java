@@ -25,9 +25,11 @@ public record JoinListener(OneCore plugin) implements Listener {
         AsyncPlayerPreLoginEvent.Result result = e.getLoginResult();
         if (result == AsyncPlayerPreLoginEvent.Result.ALLOWED) {
             OfflinePlayer offP = Bukkit.getOfflinePlayer(e.getUniqueId());
-            if (User.of(offP) == null) {
-                new User(offP);
+            User user = User.of(offP);
+            if (user == null) {
+                user = new User(offP);
             }
+            user.setName(e.getName());
         }
     }
 
@@ -50,7 +52,6 @@ public record JoinListener(OneCore plugin) implements Listener {
     @EventHandler
     public void handleSpawnOnJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
-        User.saveName(p);
         e.setJoinMessage(Lang.JOINED.rb(PLAYER_PH, p.getName()).buildLegacyString());
         //ForceSpawns
         if (Config.TELEPORT_SPAWN_ON_JOIN.getBoolean()) {

@@ -7,8 +7,6 @@ import io.github.zoltus.onecore.player.command.Command;
 import io.github.zoltus.onecore.player.command.ICommand;
 import io.github.zoltus.onecore.player.command.arguments.HomeArg0;
 import io.github.zoltus.onecore.player.command.arguments.HomeArg1;
-import org.bukkit.Bukkit;
-import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
 
 import static io.github.zoltus.onecore.data.configuration.PlaceHolder.*;
@@ -21,14 +19,14 @@ public class DelHome implements ICommand {
         //delhome <home>
         Argument<?> arg0 = new HomeArg0()
                 .executesPlayer((p, args) -> {
-                    deleteHome(p, p, (String) args.get(0));
+                    deleteHome(p, User.of(p), (String) args.get(0));
                 });
         //delhome <player> <home>
         Argument<?> arg1 = new HomeArg1()
                 .withPermission(DELHOME_PERMISSION_OTHER.asPermission())
                 .executes((sender, args) -> {
-                    OfflinePlayer offP = Bukkit.getOfflinePlayer((String) args.get(0));
-                    deleteHome(sender, offP, (String) args.get(1));
+                    User target = User.find((String) args.get(0));
+                    deleteHome(sender, target, (String) args.get(1));
                 });
         new Command(DELHOME_LABEL)
                 .withPermission(DELHOME_PERMISSION)
@@ -37,12 +35,11 @@ public class DelHome implements ICommand {
                 .override();
     }
 
-    private void deleteHome(CommandSender sender, OfflinePlayer offP, String home) {
-        User target = User.of(offP);
+    private void deleteHome(CommandSender sender, User target, String home) {
         if (target == null) {
             PLAYER_NEVER_VISITED_SERVER.send(sender);
         } else {
-            boolean isSelf = sender.getName().equals(offP.getName());
+            boolean isSelf = sender.getName().equals(target.getName());
             if (target.hasHome(home)) {
                 target.delHome(home);
                 DELHOME_DELETED.rb(HOME_PH, home).send(target);

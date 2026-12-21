@@ -14,6 +14,7 @@ import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 import net.milkbowl.vault.economy.Economy;
+import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.WeatherType;
 import org.bukkit.Location;
@@ -24,6 +25,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -48,6 +50,8 @@ public class User {
     private final List<Request> requests = new ArrayList<>();
 
     private final UUID uniqueId;
+    // Last known name, updated on login
+    private String name;
     private ConcurrentHashMap<String, PreLocation> homes = new ConcurrentHashMap<>();
     private DelayedTeleport teleport;
     private boolean hasTpEnabled = true;
@@ -95,6 +99,24 @@ public class User {
         return users.get(uuid);
     }
 
+    /**
+     * Finds user by full name, or by the beginning of the name if the player is online.
+     * Only searches loaded users, Bukkit.getOfflinePlayer(name) could freeze the server with a web request.
+     *
+     * @return user, or null if the player has never visited the server
+     */
+    @Nullable
+    public static User find(String name) {
+        return users.values().stream()
+                .filter(user -> name.equalsIgnoreCase(user.getName())
+                        && (user.isOnline() || user.offP.hasPlayedBefore()))
+                // If the name has had many owners, the online or latest one gets it
+                .max(Comparator.comparing(User::isOnline).thenComparing(user -> user.offP.getLastPlayed()))
+                .orElseGet(() -> {
+                    Player online = Bukkit.getPlayer(name);
+                    return online == null ? null : of(online);
+                });
+    }
 
     public boolean isOnline() {
         return offP.isOnline();
@@ -105,7 +127,7 @@ public class User {
     }
 
     public String getName() {
-        return this.offP.getName();
+        return name == null ? offP.getName() : name;
     }
 
     public void teleport(Location loc) {

@@ -21,27 +21,15 @@ public class OfflinePlayerArgument extends CustomArgument<OfflinePlayer, String>
 
     public OfflinePlayerArgument(String add) {
         super(new StringArgument(NODES_PLAYER.get() + add), info -> {
-            String input = info.input();
-            Player p = Bukkit.getPlayer(input);
-            //priority to online players, this adds support for auto finding player
-            //For example /tp zo, will find zoltus if online.
-            if (p != null) {
-                return p;
-            } else {
-                try {
-                    OfflinePlayer offP = Bukkit.getOfflinePlayer(input);
-                    //Bukkit.getOfflinePlayers()
-                    if (!offP.hasPlayedBefore() || User.of(offP) == null) {
-                        throw CustomArgumentException
-                                .fromAdventureComponent(new LangBuilder(PLAYER_NEVER_VISITED_SERVER).buildComponent());
-                    } else {
-                        return offP;
-                    }
-                } catch (Exception e) {
-                    throw CustomArgumentException
-                                .fromAdventureComponent(new LangBuilder(PLAYER_NEVER_VISITED_SERVER).buildComponent());
-                }
+            // Finds online players also by the beginning of the name
+            // For example /tp zo, will find zoltus if online.
+            User user = User.find(info.input());
+            if (user == null) {
+                throw CustomArgumentException
+                        .fromAdventureComponent(new LangBuilder(PLAYER_NEVER_VISITED_SERVER).buildComponent());
             }
+            Player online = Bukkit.getPlayer(user.getUniqueId());
+            return online == null ? user.getOffP() : online;
         });
         replaceSuggestions(ArgumentSuggestions
                 .strings(info -> playerSuggestions()));
