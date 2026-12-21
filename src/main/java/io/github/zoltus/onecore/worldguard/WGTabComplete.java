@@ -36,10 +36,10 @@ public class WGTabComplete implements Listener {
             return;
         }
         //If worldguard enabled add tabcomplete for regions
-        if (Bukkit.getPluginManager().isPluginEnabled("WorldGuard") && buffer.startsWith("/rg")) {
+        if (Bukkit.getPluginManager().isPluginEnabled("WorldGuard") && StringUtils.startsWithAny(buffer, "/rg ", "/region ", "/regions ")) {
             RegionManager rgManager = WorldGuard.getInstance().getPlatform()
                     .getRegionContainer().get(BukkitAdapter.adapt(player.getWorld()));
-            if (rgManager == null || !StringUtils.startsWithAny(buffer, "/rg", "/region")) {
+            if (rgManager == null) {
                 return;
             }
             List<String> completions = event.getCompletions();
