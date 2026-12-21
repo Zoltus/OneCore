@@ -35,7 +35,7 @@ public class Speed implements ICommand {
                 }
                 return speed;
             } catch (Exception ex) {
-                throw CustomArgument.CustomArgumentException.fromAdventureComponent(new LangBuilder(SPEED_MODE_INVALID_MODE).buildComponent());
+                throw CustomArgument.CustomArgumentException.fromAdventureComponent(new LangBuilder(SPEED_MODE_INVALID_SPEED).buildComponent());
             }
         }).replaceSuggestions(ArgumentSuggestions.strings(info ->
                 toSuggestion(info.currentArg(), new String[]{"1", "2", "3", "4", "5", "6", "7", "8", "9", "10"})));
@@ -46,7 +46,7 @@ public class Speed implements ICommand {
                 new StringArgument(SPEED_MODE_FLY.get() + "/" + SPEED_MODE_WALK.get()), info -> {
             String input = info.input();
             if (!speedArgs.contains(input.toLowerCase())) {
-                throw CustomArgument.CustomArgumentException.fromAdventureComponent(new LangBuilder(SPEED_MODE_INVALID_SPEED).buildComponent());
+                throw CustomArgument.CustomArgumentException.fromAdventureComponent(new LangBuilder(SPEED_MODE_INVALID_MODE).buildComponent());
             } else {
                 return input;
             }
