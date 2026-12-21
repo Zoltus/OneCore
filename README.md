@@ -55,6 +55,9 @@ A comprehensive essential commands plugin for Minecraft servers, providing core 
 - Join & quit messages
 - Home limits with permissions
 - Kicked for spamming bypass
+- Pets don't attack other players when pvp is off
+- Pet protection, players can't hurt other players' pets
+- Pets keep up with their owner when travelling fast or teleporting
 - WorldGuard region tab completion
 - Console filter
 - Everything customizable including lang, command nodes/permissions/aliases
@@ -129,6 +132,7 @@ Economy commands are registered only when Vault is installed and `economy.enable
 | onecore.teleport.withvehicle | Teleport with the mount you are riding               |
 | onecore.teleport.withleash   | Teleport with your leashed animals                   |
 | onecore.kick.bypass          | Don't get kicked for spamming                        |
+| onecore.pets.protect.bypass  | Hurt other players' pets                             |
 
 The `onecore.` prefix can be changed with `permission-prefix` in config.yml.
 
@@ -206,6 +210,24 @@ Data:
     with-vehicle-permission: teleport.withvehicle
     with-leash-permission: teleport.withleash
     force-spawn-on-join: false
+  pets:
+    # Tamed pets (wolves, cats etc.) attack players even when pvp is off.
+    # If true they won't attack or target players other than their owner in worlds with pvp off.
+    no-player-attack-when-pvp-off: true
+    # If true players, their projectiles and their pets can't hurt other players' pets.
+    protect-from-other-players: true
+    # If true the protection above only applies in worlds with pvp off.
+    protect-only-when-pvp-off: true
+    # Players with this permission can hurt other players' pets.
+    protect-bypass-permission: pets.protect.bypass
+    # Pets get left behind when their owner travels fast (boats, elytra...) because
+    # they stop moving once their chunk is too far away. If true they are moved to
+    # their owner when they fall behind further than follow-fix-distance blocks.
+    follow-fix-enabled: true
+    # Minimum is 12, the distance vanilla pets already teleport at.
+    follow-fix-distance: 24
+    # If true following pets come along when their owner teleports, also to other worlds.
+    teleport-with-owner: true
   economy:
     currency-plural: €
     currency-singular: €
