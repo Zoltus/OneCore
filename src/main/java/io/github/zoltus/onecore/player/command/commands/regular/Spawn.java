@@ -30,14 +30,14 @@ public class Spawn implements ICommand {
 
     public static void setFirstJoinSpawn(Location location) {
         OneYml yml = Yamls.CONFIG.getYml();
-        yml.set("Data.first-join-spawn", location);
+        yml.setLocation("Data.first-join-spawn", location);
         yml.save();
         yml.reload();
     }
 
     public static void setSpawn(Location location) {
         OneYml yml = Yamls.CONFIG.getYml();
-        yml.set("Data.spawn", location);
+        yml.setLocation("Data.spawn", location);
         yml.save();
         yml.reload();
     }

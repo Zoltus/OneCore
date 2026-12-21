@@ -39,7 +39,7 @@ public class SetWarp implements ICommand {
 
     private void setWarp(Player p, String warp, Location location) {
         OneYml warps = Yamls.WARPS.getYml();
-        warps.set(warp, location);
+        warps.setLocation(warp, location);
         warps.save();
         warps.reload();
         SETWARP_SET.rb(WARP_PH, warp).send(p);

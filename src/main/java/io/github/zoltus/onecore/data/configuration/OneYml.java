@@ -4,6 +4,8 @@ import com.google.common.io.Files;
 import io.github.zoltus.onecore.OneCore;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -73,6 +75,36 @@ public class OneYml extends YamlConfiguration {
             case String s -> NumberUtils.toFloat(s);
             default -> throw new IllegalArgumentException("Cannot convert " + rawValue.getClass() + " to float");
         };
+    }
+
+    /**
+     * Reads locations as normal sections. As serialized objects they load as null if their world
+     * isn't loaded yet, and the next save would delete them from the file.
+     */
+    @Override
+    public void loadFromString(String contents) throws InvalidConfigurationException {
+        super.loadFromString(contents.replaceAll("(?m)^\\h*['\"]?==['\"]?: *['\"]?org\\.bukkit\\.Location['\"]?\\h*\\R", ""));
+    }
+
+    /**
+     * @return location, or null if it isn't set or its world isn't loaded
+     */
+    @Override
+    public Location getLocation(String path) {
+        ConfigurationSection section = getConfigurationSection(path);
+        if (section == null) {
+            return null;
+        }
+        try {
+            Location location = Location.deserialize(section.getValues(false));
+            return location.getWorld() == null ? null : location;
+        } catch (IllegalArgumentException e) {
+            return null; // World isn't loaded
+        }
+    }
+
+    public void setLocation(String path, Location location) {
+        set(path, location.serialize());
     }
 
     //* Saves config to file, skipped if the file failed to load so a typo cant wipe it
