@@ -13,6 +13,8 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryInteractEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.Inventory;
@@ -27,6 +29,8 @@ public class InvseeHandler implements Listener {
     //Tracks inventory viewers for swapping offline inv to online when user joins
     private static final BiMap<UUID, Inventory> regInv = HashBiMap.create();
     private static final BiMap<UUID, Inventory> enderInv = HashBiMap.create();
+    // Inventories someone was allowed to edit, only those need saving
+    private static final Set<Inventory> edited = new HashSet<>();
 
     // Todo armor slots & offhand & mouse
     public static void openInventory(Player sender, OfflinePlayer target, boolean isEnderChest) {
@@ -67,9 +71,18 @@ public class InvseeHandler implements Listener {
      */
     @EventHandler
     public void onInvseeEdit(InventoryClickEvent e) {
+        cancelIfViewOnly(e);
+    }
+
+    @EventHandler
+    public void onInvseeDrag(InventoryDragEvent e) {
+        cancelIfViewOnly(e);
+    }
+
+    // Checks the top inventory, clicks in the viewers own inventory can move items too (shift & double click)
+    private void cancelIfViewOnly(InventoryInteractEvent e) {
         if (e.getWhoClicked() instanceof Player p) {
-            Inventory inv = e.getClickedInventory();
-            if (inv == null) return;
+            Inventory inv = e.getView().getTopInventory();
             BiMap<UUID, Inventory> invMap = getTrackingMap(inv);
             // Owner can always edit their own inventory, even if someone is viewing it
             if (invMap != null && !p.getUniqueId().equals(invMap.inverse().get(inv))) {
@@ -79,6 +92,8 @@ public class InvseeHandler implements Listener {
                 // If player has only viewperm to invs
                 if (!p.hasPermission(permission)) {
                     e.setCancelled(true);
+                } else {
+                    edited.add(inv);
                 }
             }
         }
@@ -100,6 +115,7 @@ public class InvseeHandler implements Listener {
                 // Get joining players online inv reg/ender depending which list looping
                 Inventory onlineInv = inv == regInv ? target.getInventory() : target.getEnderChest();
                 inv.put(uuid, onlineInv); // Swap offline inv to online on the map
+                edited.remove(offlineInv);
                 onlineInv.setStorageContents(offlineInv.getStorageContents()); // Copy offline inv to online inv
                 // Get old invs viewers as copy since its modified when opening other inv for viewers
                 List<HumanEntity> viewers = new ArrayList<>(offlineInv.getViewers());
@@ -122,7 +138,7 @@ public class InvseeHandler implements Listener {
             return;
         }
         UUID owner = invMap.inverse().get(inv);
-        if (Bukkit.getPlayer(owner) == null) {
+        if (Bukkit.getPlayer(owner) == null && edited.contains(inv)) {
             try {
                 setOfflineInventory(owner, inv, invMap == enderInv);
             } catch (RuntimeException ex) {
@@ -134,7 +150,17 @@ public class InvseeHandler implements Listener {
         // Closing player is still listed as a viewer during the event
         if (inv.getViewers().stream().allMatch(viewer -> viewer.equals(e.getPlayer()))) {
             invMap.remove(owner);
+            edited.remove(inv);
         }
+    }
+
+    /**
+     * Closes all invsee views so offline inventories are saved before the plugin disables.
+     * Otherwise items taken from them would stay in the offline player's file too.
+     */
+    public static void closeAll() {
+        List.of(regInv, enderInv).forEach(invMap -> new ArrayList<>(invMap.values())
+                .forEach(inv -> new ArrayList<>(inv.getViewers()).forEach(HumanEntity::closeInventory)));
     }
 
     // Offline enderchest is a custom inventory, so the type cant be used to find the right map

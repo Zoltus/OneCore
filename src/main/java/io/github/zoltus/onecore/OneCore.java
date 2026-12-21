@@ -108,6 +108,8 @@ public final class OneCore extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        // Saves offline inventories that are open in invsee
+        InvseeHandler.closeAll();
         // Saves all users & settings on disable
         if (database != null) {
             database.saveData(false);
