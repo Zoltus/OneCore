@@ -3,6 +3,7 @@ package io.github.zoltus.onecore.data;
 
 import io.github.zoltus.onecore.OneCore;
 import io.github.zoltus.onecore.data.configuration.yamls.Config;
+import io.github.zoltus.onecore.data.database.DatabaseException;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream;
 import org.apache.commons.compress.compressors.gzip.GzipCompressorOutputStream;
@@ -14,7 +15,6 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.io.*;
 import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -88,12 +88,12 @@ public class BackupHandler {
                 backupFiles.forEach((fileName, file) -> {
                     String name = fileName + "-" + suffix;
                     try {
-                        if (file.isFile()) {
-                            Files.copy(file.toPath(), new File(outputDirectory, name + ".db").toPath(), StandardCopyOption.REPLACE_EXISTING);
+                        if (fileName.equals("database")) {
+                            plugin.getDatabase().backup(new File(outputDirectory, name + ".db"));
                         } else if (file.isDirectory()) {
                             createTarGz(file, outputDirectory, name);
                         }
-                    } catch (IOException e) {
+                    } catch (IOException | DatabaseException e) {
                         plugin.getLogger().warning("Backup failed! " + e.getMessage());
                     }
                 });

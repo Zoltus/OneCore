@@ -12,6 +12,10 @@ import org.bukkit.WeatherType;
 import org.bukkit.scheduler.BukkitTask;
 import org.sqlite.SQLiteConfig;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.sql.*;
 import java.util.Map;
 import java.util.UUID;
@@ -261,25 +265,27 @@ public class SQLiteImpl implements Database {
         if (plugin.getVault() == null) {
             return;
         }
-        String sql = """
-                SELECT players.uuid, balances.balance
-                    FROM players LEFT JOIN balances ON players.uuid = balances.uuid ORDER BY balances.balance DESC;""";
+    }
+
+    /**
+     * Writes a full copy of the database. Copying database.db isn't enough,
+     * the latest saves can still be only in database.db-wal.
+     */
+    @Override
+    public synchronized void backup(File target) throws IOException {
+        // VACUUM INTO needs a new file, the old backup is replaced only after it succeeds
+        File temp = new File(target.getPath() + ".tmp");
+        Files.deleteIfExists(temp.toPath());
         // Shared connection, closed in closeConnection()
         //noinspection resource
         Connection con = connection();
-        try (PreparedStatement playerStm = con.prepareStatement(sql)
-             ; ResultSet rsPlayer = playerStm.executeQuery()) {
-            Map<UUID, Double> balanceTop = OneEconomy.getBalanceTop();
-            //Clear baltop
-            balanceTop.clear();
-            while (rsPlayer.next()) {
-                String uuid = rsPlayer.getString("uuid");
-                double balance = rsPlayer.getDouble("balance");
-                balanceTop.put(UUID.fromString(uuid), balance);
-            }
+        try (PreparedStatement stmt = con.prepareStatement("VACUUM INTO ?")) {
+            stmt.setString(1, temp.getPath());
+            stmt.execute();
         } catch (SQLException e) {
-            throw new DatabaseException("§4Error loading baltop: \n §c" + e.getMessage());
+            throw new DatabaseException("§4Database backup failed!\n §c" + e.getMessage());
         }
+        Files.move(temp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING);
     }
 
     private static void handleUserSettings(PreparedStatement playerStmt, String uuid, User user) throws SQLException {
