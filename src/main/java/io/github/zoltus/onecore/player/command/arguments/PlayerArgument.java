@@ -16,6 +16,6 @@ public class PlayerArgument extends EntitySelectorArgument.OnePlayer implements 
     public PlayerArgument(String add) {
         super(NODES_PLAYER.get() + add);
         replaceSuggestions(ArgumentSuggestions
-                .strings(info -> playerSuggestions(info.currentArg())));
+                .strings(info -> playerSuggestions()));
     }
 }

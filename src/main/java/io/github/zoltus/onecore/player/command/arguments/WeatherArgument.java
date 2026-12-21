@@ -43,7 +43,7 @@ public class WeatherArgument extends CustomArgument<WeatherInput, String> implem
             } else {
                 allAliases = ArrayUtils.addAll(allAliases, Commands.PWEATHER_RESET_ALIASES.getAsArray());
             }
-            return toSuggestion(info.currentArg(), allAliases);
+            return allAliases;
         }));
     }
 

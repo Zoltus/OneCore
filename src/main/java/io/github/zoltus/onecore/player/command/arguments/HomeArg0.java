@@ -28,7 +28,7 @@ public class HomeArg0 extends StringArgument implements IArgument {
             GameMode gm = player.getGameMode();
             if ((gm == GameMode.CREATIVE || gm == GameMode.SPECTATOR)
                     && player.hasPermission(HOME_PERMISSION_OTHER.asPermission())) {
-                String[] targets = playerSuggestions(info.currentArg());
+                String[] targets = playerSuggestions();
                 suggestions = ArrayUtils.addAll(suggestions, targets);
             }
             return suggestions;

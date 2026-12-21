@@ -30,7 +30,7 @@ public class WarpArgument extends CustomArgument<Warp.WarpObj, String> implement
             }
         });
         replaceSuggestions(ArgumentSuggestions
-                .strings(info -> toSuggestion(info.currentArg(), Warp.getWarps().toArray(new String[0]))));
+                .strings(info -> Warp.getWarps().toArray(new String[0])));
     }
 
 }

@@ -37,6 +37,6 @@ public class UserArgument extends CustomArgument<User, String> implements IArgum
             }
         });
         replaceSuggestions(ArgumentSuggestions
-                .strings(info -> playerSuggestions(info.currentArg())));
+                .strings(info -> playerSuggestions()));
     }
 }

@@ -24,7 +24,7 @@ public class GamemodeArgument extends CustomArgument<GameMode, String> implement
             }
         });
         replaceSuggestions(ArgumentSuggestions
-                .strings(info -> toSuggestion(info.currentArg(), Commands.GAMEMODE_SUGGESTIONS.getAsArray())));
+                .strings(info -> Commands.GAMEMODE_SUGGESTIONS.getAsArray()));
     }
 
     /**

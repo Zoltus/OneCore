@@ -44,6 +44,6 @@ public class OfflinePlayerArgument extends CustomArgument<OfflinePlayer, String>
             }
         });
         replaceSuggestions(ArgumentSuggestions
-                .strings(info -> playerSuggestions(info.currentArg())));
+                .strings(info -> playerSuggestions()));
     }
 }

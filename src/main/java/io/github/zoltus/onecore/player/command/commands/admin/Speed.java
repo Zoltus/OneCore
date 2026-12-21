@@ -38,7 +38,7 @@ public class Speed implements ICommand {
                 throw CustomArgument.CustomArgumentException.fromAdventureComponent(new LangBuilder(SPEED_MODE_INVALID_SPEED).buildComponent());
             }
         }).replaceSuggestions(ArgumentSuggestions.strings(info ->
-                toSuggestion(info.currentArg(), new String[]{"1", "2", "3", "4", "5", "6", "7", "8", "9", "10"})));
+                new String[]{"1", "2", "3", "4", "5", "6", "7", "8", "9", "10"}));
     }
 
     private Argument<?> speedModeArg() {
@@ -50,7 +50,7 @@ public class Speed implements ICommand {
             } else {
                 return input;
             }
-        }).replaceSuggestions(ArgumentSuggestions.strings(info -> toSuggestion(info.currentArg(), speedArgs.toArray(new String[0]))));
+        }).replaceSuggestions(ArgumentSuggestions.strings(info -> speedArgs.toArray(new String[0])));
     }
 
     @Override

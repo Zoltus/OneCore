@@ -42,7 +42,7 @@ public class Repair implements ICommand {
             } else {
                 return input;
             }
-        }).replaceSuggestions(ArgumentSuggestions.strings(info -> toSuggestion(info.currentArg(), slots.toArray(new String[0]))));
+        }).replaceSuggestions(ArgumentSuggestions.strings(info -> slots.toArray(new String[0])));
     }
 
     @Override

@@ -50,6 +50,7 @@ public record JoinListener(OneCore plugin) implements Listener {
     @EventHandler
     public void handleSpawnOnJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
+        User.saveName(p);
         e.setJoinMessage(Lang.JOINED.rb(PLAYER_PH, p.getName()).buildLegacyString());
         //ForceSpawns
         if (Config.TELEPORT_SPAWN_ON_JOIN.getBoolean()) {

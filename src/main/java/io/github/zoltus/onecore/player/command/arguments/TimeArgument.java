@@ -37,7 +37,7 @@ public class TimeArgument extends CustomArgument<Long, String> implements IArgum
             if (isPlayerTime) {
                 allAliases = ArrayUtils.addAll(allAliases, Commands.PTIME_RESET_ALIASES.getAsArray());
             }
-            return toSuggestion(info.currentArg(), allAliases);
+            return allAliases;
         }));
     }
 
