@@ -130,6 +130,8 @@ Economy commands are registered only when Vault is installed and `economy.enable
 | onecore.sign.edit            | Edit signs with Shift + swap hand key                |
 | onecore.teleport.bypass      | Teleport without delay                               |
 | onecore.teleport.withvehicle | Teleport with the mount you are riding               |
+| onecore.teleport.withpassengers | Take mobs riding your vehicle along              |
+| onecore.teleport.withvillagers | Take villagers riding your vehicle along          |
 | onecore.teleport.withleash   | Teleport with your leashed animals                   |
 | onecore.kick.bypass          | Don't get kicked for spamming                        |
 | onecore.pets.protect.bypass  | Hurt other players' pets                             |
@@ -208,6 +210,11 @@ Data:
     # If true it resets velocity on command & plugin teleports
     velocity-reset: true
     with-vehicle-permission: teleport.withvehicle
+    # Take mobs riding your vehicle along (animals in your boat etc). Needs the vehicle permission too.
+    # Other players are never taken along.
+    with-passengers-permission: teleport.withpassengers
+    # Same for villagers, zombie villagers and wandering traders
+    with-villager-passengers-permission: teleport.withvillagers
     with-leash-permission: teleport.withleash
     force-spawn-on-join: false
   pets:

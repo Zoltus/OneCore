@@ -53,6 +53,8 @@ public enum Config implements IConfig {
     TELEPORT_CD_BYPASS("teleport.cooldown-bypass-permission"),
     TELEPORT_VELOCITY_RESET("teleport.velocity-reset"),
     TELEPORT_WITH_VEHICLE("teleport.with-vehicle-permission"),
+    TELEPORT_WITH_PASSENGERS("teleport.with-passengers-permission"),
+    TELEPORT_WITH_VILLAGER_PASSENGERS("teleport.with-villager-passengers-permission"),
     TELEPORT_WITH_LEASH("teleport.with-leash-permission"),
     TELEPORT_SPAWN_ON_JOIN("teleport.force-spawn-on-join"),
     USER_CONSOLE_FILTER("user-console-filter");

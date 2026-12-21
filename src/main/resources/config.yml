@@ -55,6 +55,11 @@ Data:
     # If true it resets velocity on command & plugin teleports
     velocity-reset: true
     with-vehicle-permission: teleport.withvehicle
+    # Take mobs riding your vehicle along (animals in your boat etc). Needs the vehicle permission too.
+    # Other players are never taken along.
+    with-passengers-permission: teleport.withpassengers
+    # Same for villagers, zombie villagers and wandering traders
+    with-villager-passengers-permission: teleport.withvillagers
     with-leash-permission: teleport.withleash
     force-spawn-on-join: false
   pets:

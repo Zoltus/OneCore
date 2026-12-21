@@ -7,9 +7,11 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.entity.AbstractVillager;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.ZombieVillager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -57,17 +59,15 @@ public class LocationUtils {
                     ? getLeashedEntities(p)
                     : List.of();
 
-            // Paper keeps passengers when teleporting an entity (also across worlds),
-            // so the vehicle is teleported with the player still riding it.
             Entity vehicle = p.getVehicle();
             boolean withVehicle = vehicle != null
                     && vehicle.getVehicle() == null
-                    && vehicle.getPassengers().size() == 1 // Don't take other players along
-                    && p.hasPermission(Config.TELEPORT_WITH_VEHICLE.asPermission());
+                    && p.hasPermission(Config.TELEPORT_WITH_VEHICLE.asPermission())
+                    && canTakePassengers(p, vehicle);
             Entity toTeleport = withVehicle ? vehicle : p;
 
+            // Paper (1.21.10+) uses vanilla teleporting, which keeps the riders on the vehicle, also across worlds
             PaperLib.teleportAsync(toTeleport, safeLoc).thenCompose(success -> {
-                // Spigot (and old Paper) can't teleport entities with passengers
                 if (!success && withVehicle) {
                     return PaperLib.teleportAsync(p, safeLoc);
                 }
@@ -79,12 +79,40 @@ public class LocationUtils {
                 toTeleport.setFallDistance(0);
                 p.setFallDistance(0);
                 for (LivingEntity leashed : leashedEntities) {
-                    if (leashed.isValid() && leashed.teleport(safeLoc)) {
+                    // The player might be riding their own leashed mount
+                    if (leashed != vehicle && leashed.isValid() && leashed.teleport(safeLoc)) {
                         leashed.setLeashHolder(p);
                     }
                 }
             });
         });
+    }
+
+    /**
+     * Other players are never taken along. Villagers riding the vehicle need the villager permission,
+     * other mobs the passengers permission. Passengers with their own passengers aren't taken.
+     */
+    private static boolean canTakePassengers(Player p, Entity vehicle) {
+        for (Entity passenger : vehicle.getPassengers()) {
+            if (passenger == p) {
+                continue;
+            }
+            if (passenger instanceof Player || !passenger.getPassengers().isEmpty()) {
+                return false;
+            }
+            Config permission = isVillager(passenger)
+                    ? Config.TELEPORT_WITH_VILLAGER_PASSENGERS
+                    : Config.TELEPORT_WITH_PASSENGERS;
+            if (!p.hasPermission(permission.asPermission())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isVillager(Entity entity) {
+        // AbstractVillager = villagers and wandering traders
+        return entity instanceof AbstractVillager || entity instanceof ZombieVillager;
     }
 
     /**
@@ -104,11 +132,16 @@ public class LocationUtils {
         return CompletableFuture.allOf(chunks.toArray(CompletableFuture[]::new));
     }
 
+    /**
+     * Only living mobs, so leashed boats stay behind. Mobs with riders are skipped,
+     * since teleporting them would take the riders (villagers etc.) along.
+     */
     private static List<LivingEntity> getLeashedEntities(Player p) {
         return p.getNearbyEntities(10, 10, 10).stream()
                 .filter(entity -> entity instanceof LivingEntity leashed
                         && leashed.isLeashed()
                         && leashed.getLeashHolder().equals(p)
+                        && leashed.getPassengers().isEmpty()
                 )
                 .map(entity -> (LivingEntity) entity)
                 .toList();
