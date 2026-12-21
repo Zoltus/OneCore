@@ -4,6 +4,7 @@ import io.github.zoltus.onecore.data.configuration.yamls.Config;
 import io.papermc.lib.PaperLib;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
@@ -121,26 +122,32 @@ public class LocationUtils {
                 && !p.isInvulnerable() ? getSafeLoc(p, loc) : loc;
     }
 
-    private static boolean isSafeLoc(Player p, Location feet) {
+    private static boolean isSafeLoc(Location feet, boolean needsGround) {
+        World w = feet.getWorld();
+        if (w == null || !w.getWorldBorder().isInside(feet)) {
+            return false;
+        }
         Block feetBlock = feet.getBlock();
-        Block headBlock = feet.clone().add(0, 1, 0).getBlock();
-        Block belowBlock = feet.clone().add(0, -1, 0).getBlock();
+        Block headBlock = feetBlock.getRelative(0, 1, 0);
+        Block belowBlock = feetBlock.getRelative(0, -1, 0);
         boolean feetCheck = feetBlock.isPassable() && !isDamageBlock(feetBlock);
         boolean headCheck = headBlock.isPassable() && !isDamageBlock(headBlock);
-        // Flying players dont need ground, but nobody should land on a damaging block
-        boolean belowCheck = (p.isFlying() || !belowBlock.isPassable()) && !isDamageBlock(belowBlock);
+        // Flyers dont need ground, but nobody should land on a damaging block. Water is fine to land in.
+        boolean ground = !belowBlock.isPassable() || belowBlock.getType() == Material.WATER;
+        boolean belowCheck = (!needsGround || ground) && !isDamageBlock(belowBlock);
         return feetCheck && headCheck && belowCheck;
-    }
-
-    private static boolean checkLoc(Player p, Location loc) {
-        World w = loc.getWorld();
-        return w != null && w.getWorldBorder().isInside(loc) && isSafeLoc(p, loc);
     }
 
     //TODO if player is flying it teleports 1 too high
     private static Location getSafeLoc(Player p, Location start) {
-        //if orginal location is safe return it
-        if (checkLoc(p, start)) {
+        return findSafeLoc(start, SEARCH_RADIUS, !p.isFlying());
+    }
+
+    /**
+     * @return start if it's safe, otherwise the closest safe location within the radius, or null
+     */
+    public static Location findSafeLoc(Location start, int radius, boolean needsGround) {
+        if (isSafeLoc(start, needsGround)) {
             return start;
         }
         int startX = start.getBlockX();
@@ -148,14 +155,14 @@ public class LocationUtils {
         int startZ = start.getBlockZ();
         double closestDistance = Double.MAX_VALUE;
         Location closest = null;
-        for (int x = startX - SEARCH_RADIUS; x <= startX + SEARCH_RADIUS; x++) {
-            for (int y = startY - SEARCH_RADIUS; y <= startY + SEARCH_RADIUS; y++) {
-                for (int z = startZ - SEARCH_RADIUS; z <= startZ + SEARCH_RADIUS; z++) {
+        for (int x = startX - radius; x <= startX + radius; x++) {
+            for (int y = startY - radius; y <= startY + radius; y++) {
+                for (int z = startZ - radius; z <= startZ + radius; z++) {
                     // Center of the block
                     Location loc = new Location(start.getWorld(), x + 0.5, y, z + 0.5, start.getYaw(), start.getPitch());
                     double distance = start.distanceSquared(loc);
                     //Sets the location if its safe and changes it if new location is closer
-                    if (distance < closestDistance && checkLoc(p, loc)) {
+                    if (distance < closestDistance && isSafeLoc(loc, needsGround)) {
                         closestDistance = distance;
                         closest = loc;
                     }

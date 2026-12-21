@@ -67,6 +67,14 @@ Data:
     protect-only-when-pvp-off: true
     # Players with this permission can hurt other players' pets.
     protect-bypass-permission: pets.protect.bypass
+    # Pets get left behind when their owner travels fast (boats, elytra...) because
+    # they stop moving once their chunk is too far away. If true they are moved to
+    # their owner when they fall behind further than follow-fix-distance blocks.
+    follow-fix-enabled: true
+    # Minimum is 12, the distance vanilla pets already teleport at.
+    follow-fix-distance: 24
+    # If true following pets come along when their owner teleports, also to other worlds.
+    teleport-with-owner: true
   economy:
     currency-plural: €
     currency-singular: €

@@ -3,10 +3,10 @@ package io.github.zoltus.onecore.listeners.tweaks;
 import io.github.zoltus.onecore.data.configuration.yamls.Config;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
-import org.bukkit.entity.AnimalTamer;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
+import org.bukkit.entity.AnimalTamer;
 import org.bukkit.entity.Tameable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -28,10 +28,10 @@ public class PetProtection implements Listener {
         Entity victim = e.getEntity();
         Entity damager = e.getDamager();
         // Pet or its projectile hurting a player who isn't its owner
-        UUID petOwner = petOwner(damager);
+        UUID petOwner = owner(damager);
         if (petOwner == null && damager instanceof Projectile projectile
                 && projectile.getShooter() instanceof Entity shooter) {
-            petOwner = petOwner(shooter);
+            petOwner = owner(shooter);
         }
         if (petOwner != null && victim instanceof Player player
                 && !player.getUniqueId().equals(petOwner)
@@ -40,7 +40,7 @@ public class PetProtection implements Listener {
             return;
         }
         // Player, their projectile or their pet hurting someone else's pet
-        UUID victimOwner = petOwner(victim);
+        UUID victimOwner = owner(victim);
         if (victimOwner != null) {
             UUID attacker = responsiblePlayer(damager);
             if (attacker != null && !attacker.equals(victimOwner)
@@ -57,7 +57,7 @@ public class PetProtection implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onTarget(EntityTargetLivingEntityEvent e) {
         Entity target = e.getTarget();
-        UUID owner = petOwner(e.getEntity());
+        UUID owner = owner(e.getEntity());
         if (owner == null || target == null) {
             return;
         }
@@ -67,7 +67,7 @@ public class PetProtection implements Listener {
             }
             return;
         }
-        UUID targetOwner = petOwner(target);
+        UUID targetOwner = owner(target);
         if (targetOwner != null && !targetOwner.equals(owner)
                 && blockHurtingPets(target.getWorld(), owner)) {
             e.setCancelled(true);
@@ -90,17 +90,6 @@ public class PetProtection implements Listener {
     }
 
     /**
-     * @return the owner of the entity if it's a tamed pet, otherwise null
-     */
-    private UUID petOwner(Entity entity) {
-        if (entity instanceof Tameable tameable && tameable.isTamed()) {
-            AnimalTamer owner = tameable.getOwner();
-            return owner == null ? null : owner.getUniqueId();
-        }
-        return null;
-    }
-
-    /**
      * @return the player responsible for the damage: the player, the shooter of the projectile or the owner of the pet
      */
     private UUID responsiblePlayer(Entity damager) {
@@ -113,10 +102,21 @@ public class PetProtection implements Listener {
                 return player.getUniqueId();
             }
             if (shooter instanceof Entity entity) {
-                return petOwner(entity);
+                return owner(entity);
             }
             return null;
         }
-        return petOwner(damager);
+        return owner(damager);
+    }
+
+    /**
+     * @return the owner of the entity if it's a tamed pet, otherwise null
+     */
+    public static UUID owner(Entity entity) {
+        if (entity instanceof Tameable pet && pet.isTamed()) {
+            AnimalTamer owner = pet.getOwner();
+            return owner == null ? null : owner.getUniqueId();
+        }
+        return null;
     }
 }

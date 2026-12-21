@@ -12,6 +12,7 @@ import io.github.zoltus.onecore.economy.EconomyHandler;
 import io.github.zoltus.onecore.economy.OneEconomy;
 import io.github.zoltus.onecore.listeners.*;
 import io.github.zoltus.onecore.listeners.tweaks.KickedForSpamming;
+import io.github.zoltus.onecore.listeners.tweaks.PetFollow;
 import io.github.zoltus.onecore.listeners.tweaks.PetProtection;
 import io.github.zoltus.onecore.listeners.tweaks.TeleportVelocity;
 import io.github.zoltus.onecore.placeholders.PapiExpansion;
@@ -170,6 +171,7 @@ public final class OneCore extends JavaPlugin {
                 new JoinListener(plugin),
                 new KickedForSpamming(),
                 new PetProtection(),
+                new PetFollow(plugin),
                 new QuitListener(),
                 new TeleportHandler(),
                 new WGTabComplete()));
