@@ -12,27 +12,28 @@ import io.github.zoltus.onecore.player.command.commands.regular.*;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 
 @SuppressWarnings("InstantiationOfUtilityClass")
 public class CommandHandler {
 
     //todo redo cmd classes & registering
-    private static final List<Class<? extends ICommand>> COMMANDS = List.of(
-            Back.class, Broadcast.class, ClearChat.class,
-            DelHome.class, DelWarp.class, Feed.class,
-            Fly.class, Gamemode.class, God.class,
-            Heal.class, Home.class, EnderChest.class,
-            Invsee.class, KillAll.class, Msg.class,
-            Ping.class, PlayTime.class, Reload.class,
-            Repair.class, Reply.class, Seen.class,
-            SetHome.class, SetMaxPlayers.class, SetSpawn.class, SetFirstJoinSpawn.class,
-            SetWarp.class, SignEdit.class, Spawn.class, Speed.class,
-            Tp.class, Tpa.class,
-            Tpaccept.class, TpaHere.class, TpDeny.class,
-            TpToggle.class, Time.class, PTime.class, Top.class,
-            Vanish.class,
-            Warp.class, Weather.class, PWeather.class
+    private static final List<Supplier<ICommand>> COMMANDS = List.of(
+            Back::new, Broadcast::new, ClearChat::new,
+            DelHome::new, DelWarp::new, Feed::new,
+            Fly::new, Gamemode::new, God::new,
+            Heal::new, Home::new, EnderChest::new,
+            Invsee::new, KillAll::new, Msg::new,
+            Ping::new, PlayTime::new, Reload::new,
+            Repair::new, Reply::new, Seen::new,
+            SetHome::new, SetMaxPlayers::new, SetSpawn::new, SetFirstJoinSpawn::new,
+            SetWarp::new, SignEdit::new, Spawn::new, Speed::new,
+            Tp::new, Tpa::new,
+            Tpaccept::new, TpaHere::new, TpDeny::new,
+            TpToggle::new, Time::new, PTime::new, Top::new,
+            Vanish::new,
+            Warp::new, Weather::new, PWeather::new
     );
 
     private final OneCore plugin;
@@ -57,15 +58,11 @@ public class CommandHandler {
                 && ICommand.isEnabled(Economy.class)) {
             load(new Economy());
         }
-        //Creates instanceof the class if its enabled and then registers it.
-        //faster startup when disabling cmds
-        for (Class<? extends ICommand> cmd : COMMANDS) {
-            if (ICommand.isEnabled(cmd)) {
-                try {
-                    load(cmd.getDeclaredConstructor().newInstance());
-                } catch (Exception e) {
-                    throw new CommandException("cmd: " + cmd.getName() + e.getMessage());
-                }
+        //Registers the commands that are enabled
+        for (Supplier<ICommand> supplier : COMMANDS) {
+            ICommand cmd = supplier.get();
+            if (ICommand.isEnabled(cmd.getClass())) {
+                load(cmd);
             }
         }
     }
@@ -111,12 +108,6 @@ public class CommandHandler {
             ((List<?>) field.get(CommandAPIHandler.getInstance())).clear();
         } catch (ReflectiveOperationException | RuntimeException e) {
             plugin.getLogger().log(Level.WARNING, "Could not clear CommandAPI's command list.", e);
-        }
-    }
-
-    private static class CommandException extends RuntimeException {
-        public CommandException(String message) {
-            super(message);
         }
     }
 }
