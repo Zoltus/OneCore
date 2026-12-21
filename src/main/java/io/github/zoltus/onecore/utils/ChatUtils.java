@@ -5,10 +5,16 @@ import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.md_5.bungee.api.ChatColor;
 
-import java.util.regex.Matcher;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.Locale;
 import java.util.regex.Pattern;
 
 public class ChatUtils {
+
+    public static String formatNumber(double number) {
+        return new DecimalFormat("0.0##", DecimalFormatSymbols.getInstance(Locale.ROOT)).format(number);
+    }
 
     public static String toPlainText(SignedMessage message) {
         return message.unsignedContent() == null ? message.message()
@@ -35,15 +41,9 @@ public class ChatUtils {
      */
     public static String toNormal(String message) {
         message = message.replace("§", "&");
-        Matcher matcher = pattern2.matcher(message);
-        StringBuilder sb = new StringBuilder(message);
-        while (matcher.find()) {
-            String hex = matcher.group()
-                    .replace("&", "")
-                    .replaceFirst("x", "#");
-            sb.replace(matcher.start(), matcher.end(), hex);
-        }
-        return sb.toString();
+        return pattern2.matcher(message).replaceAll(match -> match.group()
+                .replace("&", "")
+                .replaceFirst("x", "#"));
     }
 
     /**
@@ -53,12 +53,7 @@ public class ChatUtils {
      * @return returns converted message
      */
     public static String toMineHex(String message) {
-        Matcher matcher = pattern.matcher(message);
-        StringBuilder sb = new StringBuilder(message);
-        while (matcher.find()) {
-            String color = matcher.group();
-            sb.replace(matcher.start(), matcher.end(), String.valueOf(ChatColor.of(color)));
-        }
-        return ChatColor.translateAlternateColorCodes('&', sb.toString());
+        String colored = pattern.matcher(message).replaceAll(match -> ChatColor.of(match.group()).toString());
+        return ChatColor.translateAlternateColorCodes('&', colored);
     }
 }
