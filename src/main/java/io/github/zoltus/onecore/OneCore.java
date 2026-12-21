@@ -115,11 +115,9 @@ public final class OneCore extends JavaPlugin {
             database.saveData(false);
             getLogger().info("Saved users & settings to database...");
         }
-        //Unregisters all cmds on unload. Trying to support reloading plugin.
+        // Commands aren't unregistered here: CommandAPI schedules a task for it on Paper, which fails
+        // while disabling and skipped the rest of onDisable. Bukkit removes our listeners & tasks itself.
         if (commandApiLoaded) {
-            if (commandHandler != null) {
-                commandHandler.unregisterAll();
-            }
             CommandAPI.onDisable();
             commandApiLoaded = false;
         }
