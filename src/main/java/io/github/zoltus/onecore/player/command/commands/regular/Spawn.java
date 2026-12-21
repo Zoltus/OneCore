@@ -13,7 +13,6 @@ import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import io.github.zoltus.onecore.player.User;
-import io.github.zoltus.onecore.player.nbt.NBTPlayer;
 
 import static io.github.zoltus.onecore.data.configuration.PlaceHolder.PLAYER_PH;
 
@@ -57,9 +56,7 @@ public class Spawn implements ICommand {
                         if (p != null) {
                             LocationUtils.teleportWMountSafeAsync(p, spawn);
                         } else {
-                            NBTPlayer nbtPlayer = new NBTPlayer(offTarget);
-                            nbtPlayer.setLocation(spawn);
-                            nbtPlayer.save();
+                            LocationUtils.teleportOffline(offTarget, spawn);
                         }
                         if (offTarget.getPlayer() != sender) {
                             Lang.SPAWN_TARGET_SENT.rb(PLAYER_PH, offTarget.getName()).send(sender);

@@ -1,10 +1,12 @@
 package io.github.zoltus.onecore.player.teleporting;
 
 import io.github.zoltus.onecore.data.configuration.yamls.Config;
+import io.github.zoltus.onecore.player.nbt.NBTPlayer;
 import io.papermc.lib.PaperLib;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.AbstractVillager;
@@ -86,6 +88,15 @@ public class LocationUtils {
                 }
             });
         });
+    }
+
+    /**
+     * Teleports an offline player by changing the location in their player file.
+     */
+    public static void teleportOffline(OfflinePlayer target, Location loc) {
+        NBTPlayer nbtPlayer = new NBTPlayer(target);
+        nbtPlayer.setLocation(loc);
+        nbtPlayer.save();
     }
 
     /**

@@ -8,7 +8,6 @@ import io.github.zoltus.onecore.player.command.Command;
 import io.github.zoltus.onecore.player.command.ICommand;
 import io.github.zoltus.onecore.player.command.arguments.OfflinePlayerArgument;
 import io.github.zoltus.onecore.player.command.arguments.WarpArgument;
-import io.github.zoltus.onecore.player.nbt.NBTPlayer;
 import io.github.zoltus.onecore.player.teleporting.LocationUtils;
 import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
@@ -48,9 +47,7 @@ public class Warp implements ICommand {
                     if (p != null) {
                         LocationUtils.teleportWMountSafeAsync(p, loc);
                     } else {
-                        NBTPlayer nbtPlayer = new NBTPlayer(offTarget);
-                        nbtPlayer.setLocation(loc);
-                        nbtPlayer.save();
+                        LocationUtils.teleportOffline(offTarget, loc);
                     }
                     if (offTarget.getPlayer() != sender) {
                         WARP_TARGET_SENT.rb(WARP_PH, warpName)
