@@ -8,6 +8,7 @@ import io.github.zoltus.onecore.player.command.Command;
 import io.github.zoltus.onecore.player.command.ICommand;
 import io.github.zoltus.onecore.player.command.arguments.OfflinePlayerArgument;
 import io.github.zoltus.onecore.player.nbt.NBTPlayer;
+import io.github.zoltus.onecore.player.teleporting.LocationUtils;
 import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
@@ -53,7 +54,6 @@ public class Tp implements ICommand {
         //tp <coord> <player>
         Argument<?> locArg2 = new OfflinePlayerArgument("2")
                 .withPermission(TP_PERMISSION_OTHER.asPermission())
-                .withPermission("")
                 .executes((sender, args) -> {
                     Location destination = (Location) args.get(0);
                     OfflinePlayer offTarget = (OfflinePlayer) args.get(1);
@@ -107,9 +107,7 @@ public class Tp implements ICommand {
             target.setVelocity(target.getVelocity().zero());
             target.teleport(loc);
         } else {
-            NBTPlayer nbtPlayer = new NBTPlayer(offTarget);
-            nbtPlayer.setLocation(loc);
-            nbtPlayer.save();
+            LocationUtils.teleportOffline(offTarget, loc);
         }
     }
 }
