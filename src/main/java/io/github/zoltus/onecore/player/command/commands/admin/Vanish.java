@@ -1,13 +1,12 @@
 package io.github.zoltus.onecore.player.command.commands.admin;
 
 import dev.jorel.commandapi.arguments.Argument;
+import io.github.zoltus.onecore.data.configuration.LangBuilder;
 import io.github.zoltus.onecore.data.configuration.yamls.Commands;
 import io.github.zoltus.onecore.player.User;
 import io.github.zoltus.onecore.player.command.Command;
 import io.github.zoltus.onecore.player.command.ICommand;
 import io.github.zoltus.onecore.player.command.arguments.PlayerArgument;
-import net.md_5.bungee.api.ChatMessageType;
-import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -84,8 +83,7 @@ public class Vanish implements ICommand {
     private void sendActionBar(Player player) {
         User user = User.of(player);
         if (user.isOnline() && user.isVanished()) {
-            String actionbar = VANISH_INVISIBLE_ACTION_BAR.get();
-            player.spigot().sendMessage(ChatMessageType.ACTION_BAR, new TextComponent(actionbar));
+            player.sendActionBar(new LangBuilder(VANISH_INVISIBLE_ACTION_BAR).buildComponent());
         }
     }
 }
