@@ -1,6 +1,7 @@
 package io.github.zoltus.onecore.player;
 
 import io.github.zoltus.onecore.OneCore;
+import io.github.zoltus.onecore.data.configuration.PlaceHolder;
 import io.github.zoltus.onecore.data.configuration.yamls.Commands;
 import io.github.zoltus.onecore.data.configuration.yamls.Config;
 import io.github.zoltus.onecore.data.configuration.yamls.Lang;
@@ -26,6 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 import static io.github.zoltus.onecore.data.configuration.yamls.Commands.HOME_DEFAULT_NAME;
 import static io.github.zoltus.onecore.data.configuration.yamls.Config.DEFAULT_HOME_AMOUNT;
@@ -106,7 +108,22 @@ public class User {
         return this.offP.getName();
     }
 
-    public void teleport(Object obj) {
+    public void teleport(Location loc) {
+        teleport(() -> loc);
+    }
+
+    public void teleport(User target) {
+        teleport(() -> {
+            if (target.isOnline()) {
+                return target.getPlayer().getLocation();
+            }
+            Lang.TP_TARGET_QUIT.rb(PlaceHolder.PLAYER_PH, target.getName()).send(this);
+            return null;
+        });
+    }
+
+    // The destination is read when the teleport happens, null cancels it
+    private void teleport(Supplier<Location> destination) {
         if (!isOnline()) {
             return;
         }
@@ -117,19 +134,12 @@ public class User {
         if (p.hasPermission(Config.TELEPORT_CD_BYPASS.asPermission())
                 || p.getGameMode() == GameMode.CREATIVE
                 || p.getGameMode() == GameMode.SPECTATOR) {
-            Location loc = null;
-            if (obj instanceof User target) {
-                loc = target.getPlayer().getLocation(); //todo offline sup?
-            } else if (obj instanceof Location location) {
-                loc = location;
+            Location loc = destination.get();
+            if (loc != null) {
+                LocationUtils.teleportWMountSafeAsync(p, loc);
             }
-            LocationUtils.teleportWMountSafeAsync(p, loc);
         } else {
-            if (obj instanceof User target) {
-                teleport = new DelayedTeleport(this, target);
-            } else if (obj instanceof Location loc) {
-                teleport = new DelayedTeleport(this, loc);
-            }
+            teleport = new DelayedTeleport(this, destination);
         }
     }
 
