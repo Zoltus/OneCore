@@ -3,6 +3,7 @@ package io.github.zoltus.onecore.data.configuration;
 import io.github.zoltus.onecore.data.configuration.yamls.Config;
 import io.github.zoltus.onecore.data.configuration.yamls.Lang;
 import io.github.zoltus.onecore.player.User;
+import io.github.zoltus.onecore.utils.ChatUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -62,7 +63,11 @@ public class LangBuilder {
         for (Map.Entry<PlaceHolder, Object> entry : replacements.entrySet()) {
             String placeholder = entry.getKey().getPlaceholder();
             Object value = entry.getValue();
-            String valueStr = (value instanceof IConfig config) ? config.get() : Objects.toString(value, "");
+            String valueStr = switch (value) {
+                case IConfig config -> config.get();
+                case Double number -> ChatUtils.formatNumber(number);
+                case null, default -> Objects.toString(value, "");
+            };
             String inserted;
             if (entry.getKey() == PlaceHolder.PREFIX_PH || value instanceof IConfig) {
                 inserted = valueStr;

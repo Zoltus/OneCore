@@ -1,6 +1,7 @@
 package io.github.zoltus.onecore.placeholders;
 
 import io.github.zoltus.onecore.economy.OneEconomy;
+import io.github.zoltus.onecore.utils.ChatUtils;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.bukkit.Bukkit;
@@ -56,7 +57,7 @@ public class PapiExpansion extends PlaceholderExpansion {
                 String name = Bukkit.getOfflinePlayer(entry.getKey()).getName();
                 return name == null ? "none" : name;
             }
-            return entry.getValue().toString();
+            return ChatUtils.formatNumber(entry.getValue());
         } else if (type.equals("timeleft")) {
             long time = NumberUtils.toInt(split[1]);
 
