@@ -8,7 +8,6 @@ import io.github.zoltus.onecore.player.User;
 import io.github.zoltus.onecore.player.command.Command;
 import io.github.zoltus.onecore.player.command.ICommand;
 import io.github.zoltus.onecore.player.command.arguments.OfflinePlayerArgument;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
@@ -55,22 +54,19 @@ public class SetHome implements ICommand {
             Lang.PLAYER_NEVER_VISITED_SERVER.send(sender);
         } else {
             Location loc = sender.getLocation();
-            //Async because sethome scans permissions and if user has lot it could slow down the server.
-            Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
-                boolean isSelf = sender.getName().equals(offP.getName());
-                String finalHome = home == null ? Commands.HOME_DEFAULT_NAME.get() : home;
+            boolean isSelf = sender.getName().equals(offP.getName());
+            String finalHome = home == null ? Commands.HOME_DEFAULT_NAME.get() : home;
 
-                if (!isSelf || target.hasHome(finalHome) || target.hasFreeHomeSlot()) {
-                    target.setHome(finalHome, loc);
-                    Lang.SETHOME_SET.rb(HOME_PH, finalHome).send(target);
-                } else {
-                    Lang.SETHOME_FULL_HOMES.send(target);
-                    return;
-                }
-                if (!isSelf) {
-                    Lang.SETHOME_OTHER.rb(PLAYER_PH, offP.getName()).rb(HOME_PH, finalHome).send(sender);
-                }
-            });
+            if (!isSelf || target.hasHome(finalHome) || target.hasFreeHomeSlot()) {
+                target.setHome(finalHome, loc);
+                Lang.SETHOME_SET.rb(HOME_PH, finalHome).send(target);
+            } else {
+                Lang.SETHOME_FULL_HOMES.send(target);
+                return;
+            }
+            if (!isSelf) {
+                Lang.SETHOME_OTHER.rb(PLAYER_PH, offP.getName()).rb(HOME_PH, finalHome).send(sender);
+            }
         }
     }
 }
