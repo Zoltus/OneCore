@@ -3,6 +3,7 @@ package io.github.zoltus.onecore.economy;
 import com.google.common.io.Files;
 import io.github.zoltus.onecore.OneCore;
 import io.github.zoltus.onecore.data.configuration.yamls.Config;
+import io.github.zoltus.onecore.player.User;
 import io.github.zoltus.onecore.utils.ChatUtils;
 import lombok.Getter;
 import lombok.Setter;

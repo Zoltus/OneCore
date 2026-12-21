@@ -9,7 +9,6 @@ import io.github.zoltus.onecore.player.command.ICommand;
 import io.github.zoltus.onecore.player.command.arguments.UserArgument;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
 
 import java.util.*;
 
@@ -44,8 +43,8 @@ public class Economy implements ICommand {
                 .withAliases(ECONOMY_PAY_ALIASES.getAsArray())
                 .withPermission(ECONOMY_PAY_PERMISSION.asPermission())
                 .withArguments(new UserArgument(), new DoubleArgument(NODES_AMOUNT.get(), MIN_AMOUNT))
-                .executes((sender, args) -> {
-                    transfer(User.of((Player) sender), (User) args.get(0), (double) args.get(1), null);
+                .executesPlayer((sender, args) -> {
+                    transfer(User.of(sender), (User) args.get(0), (double) args.get(1), null);
                 });
         // give <player> <amount>
         CommandAPICommand give = new CommandAPICommand(ECONOMY_GIVE_LABEL.asLegacyString())

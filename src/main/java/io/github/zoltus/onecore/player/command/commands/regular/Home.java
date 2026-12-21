@@ -31,8 +31,8 @@ public class Home implements ICommand {
         //home <player> <home>
         Argument<?> homeArg1 = new HomeArg1() //
                 .withPermission(Commands.HOME_PERMISSION_OTHER.asPermission())
-                .executes((sender, args) -> {
-                    OfflinePlayer offP = Bukkit.getOfflinePlayer((String) args.get(0));
+                .executesPlayer((sender, args) -> {
+                    User target = User.find((String) args.get(0));
                     String home = args.getOrDefault(1, (String) Commands.HOME_DEFAULT_NAME.get()).toString();
                     teleportHome(sender, offP, home);
                 });
