@@ -57,6 +57,16 @@ Data:
     with-vehicle-permission: teleport.withvehicle
     with-leash-permission: teleport.withleash
     force-spawn-on-join: false
+  pets:
+    # Tamed pets (wolves, cats etc.) attack players even when pvp is off.
+    # If true they won't attack or target players other than their owner in worlds with pvp off.
+    no-player-attack-when-pvp-off: true
+    # If true players, their projectiles and their pets can't hurt other players' pets.
+    protect-from-other-players: true
+    # If true the protection above only applies in worlds with pvp off.
+    protect-only-when-pvp-off: true
+    # Players with this permission can hurt other players' pets.
+    protect-bypass-permission: pets.protect.bypass
   economy:
     currency-plural: €
     currency-singular: €
