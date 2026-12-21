@@ -8,6 +8,7 @@ import io.github.zoltus.onecore.utils.PreLocation;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.WeatherType;
 import org.bukkit.scheduler.BukkitTask;
 import org.sqlite.SQLiteConfig;
 
@@ -73,7 +74,9 @@ public class SQLiteImpl implements Database {
                         uuid       CHAR(36) NOT NULL UNIQUE,
                         tpenabled  BOOLEAN NOT NULL DEFAULT 1,
                         isvanished BOOLEAN NOT NULL DEFAULT 0,
-                        isgod      BOOLEAN NOT NULL DEFAULT 0
+                        isgod      BOOLEAN NOT NULL DEFAULT 0,
+                        ptime      INTEGER,
+                        pweather   VARCHAR(16)
                     );
                     """;
             String balances = """
@@ -111,9 +114,23 @@ public class SQLiteImpl implements Database {
             stmt.execute(players);
             stmt.execute(balances);
             stmt.execute(homes);
+            // Columns added later, CREATE TABLE IF NOT EXISTS doesn't add them to old databases
+            addColumnIfMissing(stmt, "players", "ptime", "INTEGER");
+            addColumnIfMissing(stmt, "players", "pweather", "VARCHAR(16)");
         } catch (SQLException e) {
             throw new DatabaseException("§4Database table creation failed!\n §c" + e.getMessage());
         }
+    }
+
+    private static void addColumnIfMissing(Statement stmt, String table, String column, String type) throws SQLException {
+        try (ResultSet rs = stmt.executeQuery("PRAGMA table_info(" + table + ");")) {
+            while (rs.next()) {
+                if (rs.getString("name").equalsIgnoreCase(column)) {
+                    return;
+                }
+            }
+        }
+        stmt.execute("ALTER TABLE " + table + " ADD COLUMN " + column + " " + type + ";");
     }
 
     /**
@@ -145,7 +162,7 @@ public class SQLiteImpl implements Database {
      * updates from different threads cant run at the same time.
      */
     public synchronized void saveData() {
-        final String sqlPlayers = "INSERT OR REPLACE INTO players(uuid, tpenabled, isvanished, isgod) VALUES (?, ?, ?, ?)";
+        final String sqlPlayers = "INSERT OR REPLACE INTO players(uuid, tpenabled, isvanished, isgod, ptime, pweather) VALUES (?, ?, ?, ?, ?, ?)";
         final String sqlClearHomes = "DELETE FROM homes WHERE uuid = ?;";
         final String sqlHomes = "INSERT OR REPLACE INTO homes(uuid, name, world, x, y, z, yaw, pitch) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         final String sqlBalances = "INSERT OR REPLACE INTO balances(uuid, balance) VALUES (?, ?)";
@@ -192,7 +209,7 @@ public class SQLiteImpl implements Database {
         long l = System.currentTimeMillis();
         plugin.getLogger().info("Caching users");
         String sql = """
-                SELECT players.uuid, tpenabled, isvanished, isgod, balances.balance
+                SELECT players.uuid, tpenabled, isvanished, isgod, ptime, pweather, balances.balance
                     FROM players LEFT JOIN balances ON players.uuid = balances.uuid;""";
         //Homes needs to be separate, otherwise it would return duplicate data
         String sqlHomes = "SELECT * from homes;";
@@ -270,6 +287,8 @@ public class SQLiteImpl implements Database {
         playerStmt.setBoolean(2, user.isHasTpEnabled());
         playerStmt.setBoolean(3, user.isVanished());
         playerStmt.setBoolean(4, user.isGod());
+        playerStmt.setObject(5, user.getPlayerTime());
+        playerStmt.setString(6, user.getPlayerWeather() == null ? null : user.getPlayerWeather().name());
         playerStmt.addBatch();
     }
 
@@ -335,6 +354,10 @@ public class SQLiteImpl implements Database {
             }
             newUser.setHasTpEnabled(hasTpEnabled);
             newUser.setGod(isGod);
+            long playerTime = rsPlayer.getLong("ptime");
+            newUser.setPlayerTime(rsPlayer.wasNull() ? null : playerTime);
+            String playerWeather = rsPlayer.getString("pweather");
+            newUser.setPlayerWeather(playerWeather == null ? null : WeatherType.valueOf(playerWeather));
         }
     }
 }

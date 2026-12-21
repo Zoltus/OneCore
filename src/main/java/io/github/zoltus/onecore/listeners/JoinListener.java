@@ -70,6 +70,18 @@ public record JoinListener(OneCore plugin) implements Listener {
         }
     }
 
+    @EventHandler
+    public void handlePTimeAndPWeatherOnJoin(PlayerJoinEvent e) {
+        Player p = e.getPlayer();
+        User user = User.of(p);
+        if (user.getPlayerTime() != null) {
+            p.setPlayerTime(user.getPlayerTime(), false);
+        }
+        if (user.getPlayerWeather() != null) {
+            p.setPlayerWeather(user.getPlayerWeather());
+        }
+    }
+
     @EventHandler(priority = EventPriority.MONITOR)
     public void handleVanishOnJoin(PlayerJoinEvent e) {
         Player joinerPlayer = e.getPlayer();

@@ -2,6 +2,7 @@ package io.github.zoltus.onecore.player.command.commands.admin;
 
 import dev.jorel.commandapi.arguments.Argument;
 import io.github.zoltus.onecore.data.configuration.yamls.Commands;
+import io.github.zoltus.onecore.player.User;
 import io.github.zoltus.onecore.player.command.Command;
 import io.github.zoltus.onecore.player.command.ICommand;
 import io.github.zoltus.onecore.player.command.arguments.PlayerArgument;
@@ -33,21 +34,21 @@ public class PTime implements ICommand {
                 .then(arg0.then(arg1))
                 .override();
     }
-    //todo reset
-
     private void changeTime(CommandSender sender, long time, Player target) {
         if (time < 0) {
             target.resetPlayerTime();
+            User.of(target).setPlayerTime(null);
         } else {
             target.setPlayerTime(time, false);
-            PTIME_CHANGED.rb(TIME_PH, target.getPlayerTime())
+            User.of(target).setPlayerTime(time);
+        }
+        PTIME_CHANGED.rb(TIME_PH, target.getPlayerTime())
+                .rb(PLAYER_PH, target.getName())
+                .send(target);
+        if (sender != target) {
+            PTIME_CHANGED_OTHER.rb(TIME_PH, target.getPlayerTime())
                     .rb(PLAYER_PH, target.getName())
                     .send(sender);
-            if (sender != target) {
-                PTIME_CHANGED_OTHER.rb(TIME_PH, target.getPlayerTime())
-                        .rb(PLAYER_PH, target.getName())
-                        .send(sender);
-            }
         }
     }
 }

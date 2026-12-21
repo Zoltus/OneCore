@@ -3,6 +3,7 @@ package io.github.zoltus.onecore.player.command.commands.admin;
 import dev.jorel.commandapi.arguments.Argument;
 import io.github.zoltus.onecore.data.configuration.yamls.Commands;
 import io.github.zoltus.onecore.data.configuration.yamls.Lang;
+import io.github.zoltus.onecore.player.User;
 import io.github.zoltus.onecore.player.command.Command;
 import io.github.zoltus.onecore.player.command.ICommand;
 import io.github.zoltus.onecore.player.command.arguments.PlayerArgument;
@@ -45,6 +46,7 @@ public class PWeather implements ICommand {
             case RAIN, STORM -> target.setPlayerWeather(WeatherType.DOWNFALL);
             case NONE -> target.resetPlayerWeather();
         }
+        User.of(target).setPlayerWeather(target.getPlayerWeather());
         if (sender != target) {
             Lang.PWEATHER_OTHER_CHANGED.rb(WEATHER_PH, alias)
                     .rb(PLAYER_PH, target.getName())

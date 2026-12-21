@@ -14,6 +14,7 @@ import lombok.Getter;
 import lombok.Setter;
 import net.milkbowl.vault.economy.Economy;
 import org.bukkit.GameMode;
+import org.bukkit.WeatherType;
 import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
@@ -49,6 +50,9 @@ public class User {
     private boolean hasTpEnabled = true;
     private boolean isVanished = false;
     private boolean isGod = false;
+    // Personal time & weather, null when following the world
+    private Long playerTime;
+    private WeatherType playerWeather;
     //private boolean isGod = false; todo god? or use mc?
 
     //todo onjoin set player object, on leave null? So then i could remove getPlayer() and isOnline() methods
