@@ -19,6 +19,7 @@ import io.github.zoltus.onecore.placeholders.PapiExpansion;
 import io.github.zoltus.onecore.player.teleporting.TeleportHandler;
 import io.github.zoltus.onecore.worldguard.WGFlags;
 import io.github.zoltus.onecore.worldguard.WGTabComplete;
+import io.github.zoltus.onecore.player.User;
 import lombok.Getter;
 import net.milkbowl.vault.economy.Economy;
 import org.bstats.bukkit.Metrics;
@@ -135,6 +136,7 @@ public final class OneCore extends JavaPlugin {
         Stream.of(Yamls.values()).forEach(yaml -> yaml.getYml().reload());
         Economy oldVault = vault;
         this.vault = EconomyHandler.hook(this);
+        User.setEconomy(vault);
         // Balances are only loaded to OneEconomy while it is hooked, so load them if it was just enabled
         if (vault instanceof OneEconomy && !(oldVault instanceof OneEconomy)) {
             database.loadBalances();

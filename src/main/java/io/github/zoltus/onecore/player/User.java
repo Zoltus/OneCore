@@ -37,6 +37,7 @@ public class User {
     @Getter
     private static final ConcurrentHashMap<UUID, User> users = new ConcurrentHashMap<>();
     private static OneCore plugin = OneCore.getPlugin();
+    @Setter
     private static Economy economy = plugin.getVault();
     private final OfflinePlayer offP;
     @Getter
