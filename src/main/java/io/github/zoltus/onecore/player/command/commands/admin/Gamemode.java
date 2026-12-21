@@ -51,7 +51,7 @@ public class Gamemode implements ICommand {
      * and tells the sender if its missing.
      */
     private boolean hasModePermission(CommandSender sender, GameMode gm) {
-        String perm = GAMEMODE_LABEL.asPermission() + "." + gm.toString().toLowerCase();
+        String perm = GAMEMODE_PERMISSION.asPermission() + "." + gm.toString().toLowerCase();
         if (sender.hasPermission(perm)) {
             return true;
         }
