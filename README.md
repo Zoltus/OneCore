@@ -106,8 +106,9 @@ A comprehensive essential commands plugin for Minecraft servers, providing core 
 | /home                            | \<player> \<name>                                      | onecore.home<br>onecore.home.other                                                            | true            |
 | /sethome                         | \<player> \<name>                                      | onecore.sethome<br>onecore.sethome.other<br>onecore.sethome.amount.\<amount>                  | true            |
 | /delhome                         | \<player> \<name>                                      | onecore.delhome<br>onecore.delhome.other                                                      | true            |
-| /msg (disabled by default)       | \<player> \<message>                                   | onecore.msg                                                                                   | false           |
-| /invsee   (in progress)          | \<player>                                              | onecore.invsee<br>onecore.invsee.edit                                                         | true            |
+| /msg        | \<player> \<message>                                   | onecore.msg                                                                                   | false           |
+| /reply     | \<message>                                             | onecore.reply                                                                                 | false           |
+| /invsee          | \<player>                                              | onecore.invsee<br>onecore.invsee.edit                                                         | true            |
 | /ping                            | \<player>                                              | onecore.ping<br>onecore.ping.other                                                            | false           |
 | /playtime                        | \<player>                                              | onecore.playtime<br>onecore.playtime.other                                                    | true            |
 | /spawn                           | \<player>                                              | onecore.spawn<br>onecore.spawn.other                                                          | true            |
@@ -486,6 +487,12 @@ Data:
     permission-other: repair.other
     aliases: []
   #  - examplealias1
+  reply:
+    enabled: false
+    label: reply
+    permission: reply
+    aliases:
+      - r
   seen:
     enabled: true
     label: seen
@@ -866,6 +873,10 @@ Data:
     you-repaired-target: '{p} Korjasit pelaajan: <player> tavarat sijainnista <slot>.'
     # <slot>
     your-items-got-repaired: '{p} Sinun tavarasi sijainnista <slot> korjattiin.'
+  reply:
+    no-target: '{p} Sinulla ei ole ketään, kenelle vastata.'
+    # <player>
+    target-offline: '{p} Pelaaja <player> ei ole paikalla.'
   seen:
     date-format: dd.MM.yyyy | HH:mm
     # <player>, <time>

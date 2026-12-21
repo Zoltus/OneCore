@@ -229,6 +229,12 @@ Data:
     permission-other: repair.other
     aliases: []
   #  - examplealias1
+  reply:
+    enabled: false
+    label: reply
+    permission: reply
+    aliases:
+      - r
   seen:
     enabled: true
     label: seen

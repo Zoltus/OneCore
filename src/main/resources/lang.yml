@@ -182,6 +182,10 @@ Data:
     you-repaired-target: '{p} Korjasit pelaajan: <player> tavarat sijainnista <slot>.'
     # <slot>
     your-items-got-repaired: '{p} Sinun tavarasi sijainnista <slot> korjattiin.'
+  reply:
+    no-target: '{p} Sinulla ei ole ketään, kenelle vastata.'
+    # <player>
+    target-offline: '{p} Pelaaja <player> ei ole paikalla.'
   seen:
     date-format: dd.MM.yyyy | HH:mm
     # <player>, <time>

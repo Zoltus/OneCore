@@ -97,6 +97,8 @@ public enum Lang implements IConfig {
     REPAIR_SLOT_OFFHAND("repair.slot-offhand"),
     REPAIR_YOUR_ITEMS_GOT_REPAIRED("repair.your-items-got-repaired"),
     REPAIR_YOU_REPAIRED_TARGET("repair.you-repaired-target"),
+    REPLY_NO_TARGET("reply.no-target"),
+    REPLY_TARGET_OFFLINE("reply.target-offline"),
     SEEN_DATE_FORMAT("seen.date-format"),
     SEEN_LAST_SEEN("seen.last-seen"),
     SETHOME_FULL_HOMES("homes.set.full-homes"),

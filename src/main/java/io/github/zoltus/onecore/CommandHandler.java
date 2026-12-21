@@ -25,7 +25,7 @@ public class CommandHandler {
             Heal.class, Home.class, EnderChest.class,
             Invsee.class, KillAll.class, Msg.class,
             Ping.class, PlayTime.class, Reload.class,
-            Repair.class, Seen.class,
+            Repair.class, Reply.class, Seen.class,
             SetHome.class, SetMaxPlayers.class, SetSpawn.class, SetFirstJoinSpawn.class,
             SetWarp.class, SignEdit.class, Spawn.class, Speed.class,
             Tp.class, Tpa.class,

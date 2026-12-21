@@ -53,6 +53,8 @@ public class User {
     // Personal time & weather, null when following the world
     private Long playerTime;
     private WeatherType playerWeather;
+    // Last player this user messaged or got a message from, target of /reply
+    private UUID replyTarget;
     //private boolean isGod = false; todo god? or use mc?
 
     //todo onjoin set player object, on leave null? So then i could remove getPlayer() and isOnline() methods
