@@ -21,6 +21,8 @@ import java.util.logging.Level;
 public class OneYml extends YamlConfiguration {
 
     private final File file;
+    // Name of the jars yml file where the default values are
+    private final String defaultsName;
     private YamlConfiguration defaultVals;
     // False if the file on disk could not be read, saving would then overwrite the users config
     private boolean loaded;
@@ -30,7 +32,17 @@ public class OneYml extends YamlConfiguration {
      * @param path of the file
      */
     public OneYml(String name, File path) {
+        this(name, path, name);
+    }
+
+    /**
+     * @param name         of the file
+     * @param path         of the file
+     * @param defaultsName name of the jars yml file where the default values are
+     */
+    public OneYml(String name, File path, String defaultsName) {
         this.file = new File(path, name);
+        this.defaultsName = defaultsName;
         options().parseComments(true);
         options().copyDefaults(true);
         reload();
@@ -107,6 +119,10 @@ public class OneYml extends YamlConfiguration {
         set(path, location.serialize());
     }
 
+    public String getFileName() {
+        return file.getName();
+    }
+
     //* Saves config to file, skipped if the file failed to load so a typo cant wipe it
     public void save() {
         if (!loaded) {
@@ -141,7 +157,7 @@ public class OneYml extends YamlConfiguration {
     }
 
     private void loadDefaults() {
-        try (InputStream defaultStream = getResource(file.getName())) {
+        try (InputStream defaultStream = getResource(defaultsName)) {
             if (defaultStream != null) {
                 //todo switch to use Files.bufferedreader
                 defaultVals = YamlConfiguration.loadConfiguration(new InputStreamReader(defaultStream, StandardCharsets.UTF_8));

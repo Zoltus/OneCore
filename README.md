@@ -148,6 +148,13 @@ The `onecore.` prefix can be changed with `permission-prefix` in config.yml.
 - `block-break-whitelist` Blocks that can be broken in the region even if building is denied
 - `block-place-whitelist` Blocks that can be placed in the region even if building is denied
 
+## Languages
+
+Set `language` in config.yml to `en` or `fi` and use `/onecore reload`. Messages are loaded from `lang_<language>.yml`.
+
+To add your own language, copy `lang_en.yml` to for example `lang_sv.yml`, translate it and set `language: sv`.
+Missing messages are filled in English.
+
 ## Default Configs
 
 <details>
@@ -157,6 +164,9 @@ The `onecore.` prefix can be changed with `permission-prefix` in config.yml.
 # Here are the server configs
 
 Data:
+  # Language of the messages, loaded from lang_<language>.yml. Included: en, fi
+  # To add your own language copy lang_en.yml to for example lang_sv.yml and set this to sv.
+  language: fi
   spawn: []
   prefix: '<bold><gradient:blue:#559fff>OneCore</gradient><dark_gray><bold> »</bold><#e6e6e6>'
   # This prefix will be infront of all onecore permissions.
@@ -686,7 +696,7 @@ Data:
 </details>
 
 <details>
-<summary>lang.yml</summary>
+<summary>lang_en.yml</summary>
 
 ```yaml
 #Supports Minimessage format and normal minecraft format
@@ -695,140 +705,137 @@ Data:
   # <variable>
   variable-color: '<color:#559fff><variable></color><color:#e6e6e6>'
   other:
-    invalid-range: '{p} Kelvoton säde!'
+    invalid-range: '{p} Invalid range!'
     # <player>
     joined: '<green><bold>+ </bold><gray><player>'
     # <player>
     quit: '<red><bold>- </bold><gray><player>'
-    kicked-for-spamming-reason: '{p} Sinut potkittiin, koska spammasit!'
-    player-never-visited-server: '{p} Pelaajaa ei löytynyt!'
-    world-not-found: '{p} Maailmaa ei löytynyt!'
+    kicked-for-spamming-reason: '{p} You were kicked for spamming!'
+    player-never-visited-server: '{p} Player not found!'
+    world-not-found: '{p} World not found!'
     # <perm>
-    no-permission: '{p} Sinulta puuttuu oikeus: <perm>!'
+    no-permission: '{p} You are missing the permission: <perm>!'
     # Command nodes, Tells what to type for command arguments
     # for example /home <home-name-node>
     nodes:
-      amount: määrä
+      amount: amount
       entity-type: entity-type
-      gamemode: pelimuoto
-      home-home/player-name: koti/pelaaja
-      home-name: koti
+      gamemode: gamemode
+      home-home/player-name: home/player
+      home-name: home
       location: location
-      message: viesti
-      player: pelaaja
-      range: etäisyys
+      message: message
+      player: player
+      range: range
       slot: slot
-      speed: nopeus
-      time: aika
+      speed: speed
+      time: time
       true-false: true/false
-      warp-name: warpin-nimi
-      weather: sää
-      world-name: maailma
+      warp-name: warp-name
+      weather: weather
+      world-name: world
   back:
     # <player>
-    no-history: '{p} Pelaajalle <player> ei löytynyt historiaa.'
+    no-history: '{p} No previous location found for <player>.'
     # <player>
-    target-sent: '{p} Pelaaja <player> teleportattu sijaintiin.'
+    target-sent: '{p} Teleported <player> to their previous location.'
   broadcast:
-    prefix: '<dark_gray><bold>[</bold><red><bold>Ilmoitus</bold><dark_gray><bold>] </bold><gray>'
+    prefix: '<dark_gray><bold>[</bold><red><bold>Broadcast</bold><dark_gray><bold>] </bold><gray>'
   clear:
-    player-cleared-chat: '{p} Chat tyhjennetty!'
+    player-cleared-chat: '{p} Chat cleared!'
   economy:
     balance:
       # <player>, <balance>
-      targets-balance: '{p} Pelaajan <player> rahamäärä on: <balance>.'
+      targets-balance: '{p} Balance of <player>: <balance>.'
       # <balance> '<color:#ff6666><balance></color>'
-      your-balance: '{p} Rahasi: <balance>.'
+      your-balance: '{p} Your balance: <balance>.'
     baltop:
-      empty: '<gray>Top lista on tyhjä.'
+      empty: '<gray>The top list is empty.'
       # <player>, <amount>
       line: '<gray><player> : <amount>'
-      top-players: '{p} Top 10 pelaajat:'
+      top-players: '{p} Top 10 players:'
     give:
       # <player>, <amount>, <balance>
-      gave: '{p} Annoit <amount> pelaajalle <player>. Uusi rahamääräsi on <balance>.'
+      gave: '{p} You gave <amount> to <player>. Their new balance is <balance>.'
       # <amount>, <balance>
-      your-balance-was-increaced: '{p} Palvelin antoi sinulle <amount>, Uusi rahamääräsi
-        on <balance>.'
-    not-enought: '{p} Sinulla ei ole tarpeeksi rahaa!'
+      your-balance-was-increaced: '{p} The server gave you <amount>. Your new balance is <balance>.'
+    not-enought: '{p} You don''t have enough money!'
     # <player>, <amount>, <balance>
-    target-doesnt-have-enought-money: '{p} Pelaajalla <player> ei ollut tarpeeksi
-      varaa. Hänellä on <balance> ja yritit ottaa <amount>.'
+    target-doesnt-have-enought-money: '{p} <player> doesn''t have enough money.
+      They have <balance> and you tried to take <amount>.'
     pay:
       # <player>, <amount>, <balance>
-      received: '{p} Sait <amount> pelaajalta <player>. Uusi rahamääräsi on <balance>.'
+      received: '{p} You received <amount> from <player>. Your new balance is <balance>.'
       # <player>, <amount>, <balance>
-      sent: '{p} Lähetit <amount> pelaajalle <player>. Uusi rahamääräsi on <balance>.'
+      sent: '{p} You sent <amount> to <player>. Your new balance is <balance>.'
     set:
       # <player>, <amount>
-      set: '{p} Asetit pelaajan <player> raha määräksi <amount>.'
+      set: '{p} You set the balance of <player> to <amount>.'
       # <amount>
-      your-balance-was-set: '{p} Raha määräksesi on asetettu <amount>, palvelimen toimesta.'
+      your-balance-was-set: '{p} The server set your balance to <amount>.'
     take:
       #  <player>, <amount>, <balance>
-      took: '{p} Poistit <amount> pelaajalta <player>, hänen uusi rahamäärä on <balance>.'
+      took: '{p} You took <amount> from <player>. Their new balance is <balance>.'
       # <amount>, <balance>
-      your-balance-reduced: '{p} Sinulta poistettiin <amount> palvelimen toimesta.
-        Uusi rahamääräsi on <balance>.'
+      your-balance-reduced: '{p} The server took <amount> from you. Your new balance is <balance>.'
     # <player>
     transfer:
       # <player>, <player2>, <amount>
-      transfered: '{p} Siirsit onnestuneesti <amount> pelaajalta <player> pelaajalle
-        <player2>!'
+      transfered: '{p} You transferred <amount> from <player> to <player2>!'
   feed:
     # <player>
-    you-fed-target: '{p} Ruokit pelaajan: <player>!'
-    you-have-been-healed: '{p} Sinut on ruokittu!'
+    you-fed-target: '{p} You fed <player>!'
+    you-have-been-healed: '{p} You have been fed!'
   fly:
     # <player> <toggle>
-    you-switched-target: '{p} Asetit pelaajan <player> lennon <toggle>.'
+    you-switched-target: '{p} You set the flight of <player> to <toggle>.'
     # <toggle>
-    your-flight-is-now: '{p} Lentosi vaihdettiin: <toggle>!'
+    your-flight-is-now: '{p} Your flight was set to: <toggle>!'
   gamemode:
     # <mode> will be replaced with the gamemode name
-    survival: selviytyminen
-    creative: luova
-    adventure: seikkailia
-    spectator: katsoja
+    survival: survival
+    creative: creative
+    adventure: adventure
+    spectator: spectator
     # <mode>
-    changed: '{p} Asetit pelimuodoksi: <mode>.'
-    invalid-gamemode: '{p} Kelvoton pelimuoto!'
+    changed: '{p} You set your gamemode to: <mode>.'
+    invalid-gamemode: '{p} Invalid gamemode!'
     # <player> <mode>
-    target-already-in-gamemode: '{p} <player> on jo pelimuodossa <mode>!'
+    target-already-in-gamemode: '{p} <player> is already in <mode> mode!'
     # <player> <mode>
-    targets-gamemode-changed: '{p} Vaihdoit pelaajan <player> pelimuodoksi: <mode>!'
+    targets-gamemode-changed: '{p} You set the gamemode of <player> to: <mode>!'
   god:
     # <mode>
-    self: '{p} Godmode asetettu: <mode>.'
+    self: '{p} God mode set to: <mode>.'
     # <player> <mode>
-    other: '{p} Vaihdoit pelaajan <player> god modeksi: <mode>.'
-    actionbar: '<red>Godmode on päällä!'
+    other: '{p} You set the god mode of <player> to: <mode>.'
+    actionbar: '<red>God mode is on!'
   heal:
-    you-got-healed: '{p} Sinut on parannettu!'
+    you-got-healed: '{p} You have been healed!'
     # <player>
-    you-healed-target: '{p} Paransit pelaajan: <player>.'
+    you-healed-target: '{p} You healed <player>.'
   homes:
     home:
       # <list>
-      list: '{p} Kotia ei löytynyt. Kodit: <list>'
+      list: '{p} Home not found. Homes: <list>'
       # <player>, <home>
       # Used when teleporting to other players home.
-      teleport-other: '{p} Teleported players: <player> home: <home>.'
+      teleport-other: '{p} Teleported to the home <home> of <player>.'
     set:
       # <home>
-      full-homes: '{p} Sinulla on jo täysi määrä koteja, poista /delhome <home>'
+      full-homes: '{p} You already have the maximum amount of homes, delete one with /delhome <home>'
       # <home>
-      set: '{p} Asetit kodin: <home>.'
+      set: '{p} Home set: <home>.'
       # <home>, <player>
-      other: '{p} Koti <home> asetettu pelaajalle <player>.'
+      other: '{p} Home <home> set for <player>.'
     delete:
       # <home>
-      deleted: '{p} Koti poistettu <home>.'
+      deleted: '{p} Home <home> deleted.'
       # <home>, <player>
-      other: '{p} Koti <home> poistettu pelaajalta <player>.'
+      other: '{p} Home <home> of <player> deleted.'
   killall:
     # <amount>, <type>, <radius>
-    removed-entitys: '{p} Tapettu <amount> <type> alueelta <radius>.'
+    removed-entitys: '{p} Killed <amount> <type> in radius <radius>.'
   msg:
     # <player>, <player2>, <message>
     received-msg: '{p} [<player> > <player2>] : <message>'
@@ -836,12 +843,12 @@ Data:
     sent-msg: '{p} [<player> > <player2>] : <message>'
   ping:
     # <player>, <ping>
-    targets-ping: '{p} Pelaajan <player> ping on <ping>.'
+    targets-ping: '{p} Ping of <player> is <ping>.'
     # <ping>
-    your-ping: '{p} Sinun ping on <ping>.'
+    your-ping: '{p} Your ping is <ping>.'
   playtime:
     # <time>
-    targets-playtime: '{p} Pelaajan <player> peliaika on <time>.'
+    targets-playtime: '{p} Playtime of <player> is <time>.'
     # Duration Patterns:
     # y - years
     # M - months
@@ -854,15 +861,15 @@ Data:
     # Use single quotes for literal text (e.g., "d 'days', H 'hours'").
     # <player>, <time>
     time-format: HH:mm:ss
-    your-playtime: '{p} Sinun peliaikasi on <time>.'
+    your-playtime: '{p} Your playtime is <time>.'
   reload:
     failed: '{p} Reload failed, check the console!'
     reloaded: '{p} Files reloaded!'
   repair:
     # <slot>
-    nothing-to-fix: '{p} Mitään korjattavaa ei löytynyt sijainnissa <slot>.'
+    nothing-to-fix: '{p} Nothing to repair was found in slot <slot>.'
     # <slot>
-    self-repaired: '{p} Asioita korjattu sijainnista <slot>.'
+    self-repaired: '{p} Repaired items in slot <slot>.'
     slot-all: all
     slot-armor: armor
     slot-hand: hand
@@ -870,133 +877,133 @@ Data:
     slot-inventory: inventory
     slot-offhand: offhand
     # <player>, <slot>
-    you-repaired-target: '{p} Korjasit pelaajan: <player> tavarat sijainnista <slot>.'
+    you-repaired-target: '{p} You repaired the items of <player> in slot <slot>.'
     # <slot>
-    your-items-got-repaired: '{p} Sinun tavarasi sijainnista <slot> korjattiin.'
+    your-items-got-repaired: '{p} Your items in slot <slot> were repaired.'
   reply:
-    no-target: '{p} Sinulla ei ole ketään, kenelle vastata.'
+    no-target: '{p} You have nobody to reply to.'
     # <player>
-    target-offline: '{p} Pelaaja <player> ei ole paikalla.'
+    target-offline: '{p} <player> is not online.'
   seen:
     date-format: dd.MM.yyyy | HH:mm
     # <player>, <time>
-    last-seen: '{p} <player> nähtiin viimeksi <time>.'
+    last-seen: '{p} <player> was last seen <time>.'
   setmaxplayers:
     # <amount>
-    set: '{p} Maksimi määräksi pelaajia asetettu <amount>.'
+    set: '{p} Maximum amount of players set to <amount>.'
   setspawn:
-    set: '{p} Spawn asetettu!'
+    set: '{p} Spawn set!'
   delwarp:
     # <warp>
-    warp-deleted: '{p} Warppi <warp> poistettu!'
+    warp-deleted: '{p} Warp <warp> deleted!'
   setwarp:
     # <warp>
-    set: '{p} Warp: <warp> asetettu'
+    set: '{p} Warp <warp> set.'
   spawn:
-    is-not-set: '{p} spawn ei ole asetettu, aseta se käyttämällä /setspawn'
+    is-not-set: '{p} Spawn is not set, set it with /setspawn'
     # <player>
-    target-sent: '{p} Lähetetty pelaaja <player> spawnille.'
+    target-sent: '{p} Sent <player> to spawn.'
   signedit:
-    sign-updated: '{p} Kyltti päivitetty.'
-    sign-not-found: '{p} Kylttiä ei löytynyt.'
-    sign-copied: '{p} Kyltti kopioitu.'
+    sign-updated: '{p} Sign updated.'
+    sign-not-found: '{p} Sign not found.'
+    sign-copied: '{p} Sign copied.'
     # <line>
-    sign-copied-line: '{p} Kopioitu rivi <line>'
+    sign-copied-line: '{p} Copied line <line>'
   speed:
     mode-fly: fly
-    mode-invalid-mode: '{p} Viallinen tila!'
-    mode-invalid-speed: '{p} Viallinen nopeus, käytä 0-10!'
+    mode-invalid-mode: '{p} Invalid mode!'
+    mode-invalid-speed: '{p} Invalid speed, use 0-10!'
     mode-walk: walk
     # <player>, <mode>, <amount>
-    you-set-speed: '{p} Pelaajan <player> nopeus asetettu <amount> tilaan <mode>.'
+    you-set-speed: '{p} Set the <mode> speed of <player> to <amount>.'
     # <mode>, <amount>
-    your-speed-set: '{p} Nopeus asetettu <amount> tilaan <mode>.'
+    your-speed-set: '{p} Your <mode> speed was set to <amount>.'
   ptime:
     # <time>
-    changed: '{p} Aika vaihdettu <time>!'
+    changed: '{p} Time set to <time>!'
     # <time>, <player>
-    changed-other: '{p} Pelaajan <player> ajaksi vaihdettu <time>.'
-    invalid-time: '{p} Viallinen aika!'
+    changed-other: '{p} Time of <player> set to <time>.'
+    invalid-time: '{p} Invalid time!'
   time:
     # <time>, <world>
-    changed: '{p} Aika vaihdettu <time> maailmassa: <world>.'
-    invalid-time: '{p} Viallinen aika!'
+    changed: '{p} Time set to <time> in world: <world>.'
+    invalid-time: '{p} Invalid time!'
   top:
     # <player>
-    teleported-target: '{p} Teleporttasit pelaajan <player> ylimpään blockkiin!'
-    teleported: '{p} Teleporttasit ylimpään palikkaan!'
+    teleported-target: '{p} You teleported <player> to the highest block!'
+    teleported: '{p} You teleported to the highest block!'
   tp:
     #Sends as component
     # <player>, <type> tp type
     received: >
-      {p} Saapunut pyyntö pelaajalta <player> (<type>)<br>
-      <hover:show_text:"<green>Painaahyväksyäksesi!"><click:run_command:"/tpaccept"><green>Hyväksy!</click></hover> |
-      <hover:show_text:"<red>Paina hylkääksesi!"><click:run_command:"/tpdeny"><red>Hylkää!</click></hover>
+      {p} Received a request from <player> (<type>)<br>
+      <hover:show_text:"<green>Click to accept!"><click:run_command:"/tpaccept"><green>Accept!</click></hover> |
+      <hover:show_text:"<red>Click to deny!"><click:run_command:"/tpdeny"><red>Deny!</click></hover>
     # <player>
-    accepted: '{p} <player> hyväksyi pyyntösi.'
+    accepted: '{p} <player> accepted your request.'
     # <player>
-    denied: '{p} Pyyntösi pelaajalle <player> hylättiin.'
-    cancelled-by-damage: '{p} Teleporttaus peruutettu koska vahingoituit.'
-    cancelled-by-new-teleport: '{p} Teleporttaus peruutettu toisen teleportin takia.'
-    cancelled-by-teleport: '{p} Teleporttaus peruutettu koska toinen osallinen teleporttasi.'
-    cancelled-by-movement: '{p} Teleporttaus peruutettu liikkumisen takia.'
-    cant-self-teleport: '{p} Et voi lähettää pyyntöä itsellesi.'
-    expired: '{p} Pyyntö vanhentui!'
-    no-requests: '{p} Ei pyyntöjä.'
-    no-safe-locations: '{p} Turvallista paikkaa ei löytynyt.'
-    # <player> //Copilot. translate messages!
-    teleported-offline-target: '{p} Teleporttasit offline pelaajaan: <player>.'
+    denied: '{p} Your request to <player> was denied.'
+    cancelled-by-damage: '{p} Teleport cancelled because you took damage.'
+    cancelled-by-new-teleport: '{p} Teleport cancelled because of another teleport.'
+    cancelled-by-teleport: '{p} Teleport cancelled because the other player teleported.'
+    cancelled-by-movement: '{p} Teleport cancelled because you moved.'
+    cant-self-teleport: '{p} You can''t send a request to yourself.'
+    expired: '{p} Request expired!'
+    no-requests: '{p} No requests.'
+    no-safe-locations: '{p} No safe location found.'
+    # <player>
+    teleported-offline-target: '{p} You teleported to the offline player: <player>.'
     # <player>, <player2>
-    teleported-offline-targets: '{p} Teleportattu pelaaja <player> kohteeseen <player2> (One or both were offline)'
+    teleported-offline-targets: '{p} Teleported <player> to <player2> (One or both were offline)'
     # <player>
-    teleported-target: '{p} Sinut teleportattiin pelaajaan <player>.'
+    teleported-target: '{p} You were teleported to <player>.'
     # <player>, <player2>
-    teleported-targets: '{p} Teleportattu pelaaja <player> kohteeseen <player2>.'
+    teleported-targets: '{p} Teleported <player> to <player2>.'
     # <player>
-    sent: '{p} Lähetetty pelaajalle <player>.'
+    sent: '{p} Request sent to <player>.'
     # <seconds>
-    started: '{p} Teleporttaus käynnissä älä liiku, teleportataan <seconds> sekunnissa.'
+    started: '{p} Don''t move, teleporting in <seconds> seconds.'
     # <player>
-    target-quit: '{p} Teleporttaus peruutettu sillä pelaaja <player> lähti paikalta.'
+    target-quit: '{p} Teleport cancelled because <player> left the server.'
     # <player>
-    toggle-is-off: '{p} Pelaajalla <player> on teleporttaus poissa käytöstä.'
+    toggle-is-off: '{p} <player> has teleport requests turned off.'
     # <toggle>
-    toggle-switched: '{p} Teleporttaus vaihdettu: <toggle>.'
+    toggle-switched: '{p} Teleport requests set to: <toggle>.'
     # <player>
-    you-accepted: '{p} Hyväksyit pelaajan <player> pyynnön.'
+    you-accepted: '{p} You accepted the request from <player>.'
     # <player>
-    you-already-sent-request: '{p} Lähetit jo pyynnön pelaajalle <player>.'
+    you-already-sent-request: '{p} You already sent a request to <player>.'
     # <player>
-    you-denied: '{p} Sinä hylkäsit pelaajan <player> pyynnön.'
+    you-denied: '{p} You denied the request from <player>.'
   tphere:
     # <player>
-    teleported: '{p} <player> teleporttasi sinuun!'
+    teleported: '{p} <player> was teleported to you!'
     # <player>
-    offline-target: '{p} <player> Oli kirjautunut ulos, ja on teleportattu sinuun.'
+    offline-target: '{p} <player> is offline and was teleported to you.'
   vanish:
-    visible: näkyvä
-    invisible: näkymätön
-    invisible-actionbar: '<yellow>Olet nyt läpinäkyvä!'
+    visible: visible
+    invisible: invisible
+    invisible-actionbar: '<yellow>You are invisible!'
     # Above states used in <mode>
-    self: '{p} Olet nyt <mode>!'
+    self: '{p} You are now <mode>!'
     # <player>, <mode>
-    other: '{p} Pelaajan <player> läpinäkyvyys asetettu: <mode>!'
+    other: '{p} <player> is now <mode>!'
   warp:
     # <list>
-    list: '{p} Warpit: <list>'
+    list: '{p} Warps: <list>'
     # <list>
-    not-found: '{p} Warppia ei löytynyt. Warpit: <list>'
+    not-found: '{p} Warp not found. Warps: <list>'
     # <player>, <warp>
-    target-sent: '{p} Pelaaja <player> lähetetty sijaintiin <warp>'
+    target-sent: '{p} Sent <player> to <warp>'
   pweather:
     # <weather>
-    changed: '{p} Sää muutettu: <weather>.'
+    changed: '{p} Weather set to <weather>.'
     # <weather>, <player>
-    changed-other: '{p} Pelaajan <player> sää muutettu: <weather>.'
+    changed-other: '{p} Weather of <player> set to <weather>.'
   weather:
     # <weather>, <world>
-    changed: '{p} Sää muutettu <weather> maailmassa <world>.'
-    invalid-weather: '{p} Kelvoton sää!'
+    changed: '{p} Weather set to <weather> in world <world>.'
+    invalid-weather: '{p} Invalid weather!'
 ```
 
 </details>

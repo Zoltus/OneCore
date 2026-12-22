@@ -15,7 +15,6 @@ import java.util.List;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 
-@SuppressWarnings("InstantiationOfUtilityClass")
 public class CommandHandler {
 
     //todo redo cmd classes & registering
@@ -74,7 +73,7 @@ public class CommandHandler {
 
     /**
      * Re-registers all commands so labels, aliases, permissions, enabled and argument names
-     * from commands.yml & lang.yml apply without a restart.
+     * from commands.yml & the lang file apply without a restart.
      */
     public void reload() {
         unregisterAll();

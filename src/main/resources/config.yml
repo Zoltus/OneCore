@@ -1,6 +1,9 @@
 # Here are the server configs
 
 Data:
+  # Language of the messages, loaded from lang_<language>.yml. Included: en, fi
+  # To add your own language copy lang_en.yml to for example lang_sv.yml and set this to sv.
+  language: fi
   spawn: []
   prefix: '<bold><gradient:blue:#559fff>OneCore</gradient><dark_gray><bold> »</bold><#e6e6e6>'
   # This prefix will be infront of all onecore permissions.

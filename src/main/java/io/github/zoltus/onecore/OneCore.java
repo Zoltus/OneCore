@@ -31,7 +31,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
-import java.util.stream.Stream;
 
 @Getter
 public final class OneCore extends JavaPlugin {
@@ -133,7 +132,7 @@ public final class OneCore extends JavaPlugin {
      * Must be called on the main thread.
      */
     public void reload() {
-        Stream.of(Yamls.values()).forEach(yaml -> yaml.getYml().reload());
+        Yamls.reloadAll();
         Economy oldVault = vault;
         this.vault = EconomyHandler.hook(this);
         User.setEconomy(vault);
