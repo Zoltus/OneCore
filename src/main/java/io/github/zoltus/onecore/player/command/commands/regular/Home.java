@@ -19,7 +19,7 @@ public class Home implements ICommand {
     @Override
     public void init() {
         //home <home>
-        Argument<?> homeArg0 = new HomeArg0() //String
+        Argument<?> homeArg0 = new HomeArg0(Commands.HOME_PERMISSION_OTHER) //String
                 .executesPlayer((p, args) -> {
                     //todo? String home = (String) args.getOptional(0).orElse(Commands.HOME_DEFAULT_NAME.getString());
                     String home = args.getOrDefault(0, (String) Commands.HOME_DEFAULT_NAME.get()).toString();

@@ -2,6 +2,7 @@ package io.github.zoltus.onecore.player.command.arguments;
 
 import dev.jorel.commandapi.arguments.ArgumentSuggestions;
 import dev.jorel.commandapi.arguments.StringArgument;
+import io.github.zoltus.onecore.data.configuration.IConfig;
 import io.github.zoltus.onecore.player.User;
 import io.github.zoltus.onecore.player.command.IArgument;
 import org.apache.commons.lang3.ArrayUtils;
@@ -9,13 +10,12 @@ import org.bukkit.GameMode;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-import static io.github.zoltus.onecore.data.configuration.yamls.Commands.HOME_PERMISSION_OTHER;
 import static io.github.zoltus.onecore.data.configuration.yamls.Lang.NODES_HOME_NAME_OR_PLAYER;
 
 public class HomeArg0 extends StringArgument implements IArgument {
 
     //try to register cmd as /home <player> and /home <string>
-    public HomeArg0() {
+    public HomeArg0(IConfig permissionOther) {
         //todo check which arg this is based on current input/prev args and return according to it
         super(NODES_HOME_NAME_OR_PLAYER.get());
         replaceSuggestions(ArgumentSuggestions.strings(info -> {
@@ -27,7 +27,7 @@ public class HomeArg0 extends StringArgument implements IArgument {
             Player player = (Player) sender;
             GameMode gm = player.getGameMode();
             if ((gm == GameMode.CREATIVE || gm == GameMode.SPECTATOR)
-                    && player.hasPermission(HOME_PERMISSION_OTHER.asPermission())) {
+                    && player.hasPermission(permissionOther.asPermission())) {
                 String[] targets = playerSuggestions();
                 suggestions = ArrayUtils.addAll(suggestions, targets);
             }

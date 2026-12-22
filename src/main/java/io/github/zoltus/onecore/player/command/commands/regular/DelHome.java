@@ -17,7 +17,7 @@ public class DelHome implements ICommand {
     @Override
     public void init() {
         //delhome <home>
-        Argument<?> arg0 = new HomeArg0()
+        Argument<?> arg0 = new HomeArg0(DELHOME_PERMISSION_OTHER)
                 .executesPlayer((p, args) -> {
                     deleteHome(p, User.of(p), (String) args.get(0));
                 });
